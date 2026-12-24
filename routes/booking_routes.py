@@ -2,7 +2,6 @@
 from datetime import datetime
 from decimal import Decimal
 
-<<<<<<< HEAD
 from flask import (
     Blueprint,
     render_template,
@@ -17,13 +16,6 @@ from flask_login import login_required, current_user
 from flask_wtf import FlaskForm
 from wtforms import DateField, SubmitField, IntegerField, TextAreaField
 from wtforms.validators import DataRequired, NumberRange
-=======
-from flask import Blueprint, render_template, redirect, url_for, flash
-from flask_login import login_required, current_user
-from flask_wtf import FlaskForm
-from wtforms import DateField, SubmitField, IntegerField, TextAreaField
-from wtforms.validators import DataRequired
->>>>>>> origin/master
 
 from extensions import db
 from models.booking import Booking
@@ -37,12 +29,10 @@ from services.notification_service import (
 
 booking_bp = Blueprint('booking', __name__)
 
-<<<<<<< HEAD
+
 # ==================================================
 # FORMS
 # ==================================================
-=======
->>>>>>> origin/master
 
 class BookingForm(FlaskForm):
     pickup_date = DateField(
@@ -50,18 +40,15 @@ class BookingForm(FlaskForm):
         validators=[DataRequired()],
         format='%Y-%m-%d'
     )
-<<<<<<< HEAD
 
-=======
->>>>>>> origin/master
     return_date = DateField(
         'Return Date',
         validators=[DataRequired()],
         format='%Y-%m-%d'
     )
-<<<<<<< HEAD
 
     submit = SubmitField('Confirm Booking')
+
 
 class ReviewForm(FlaskForm):
     rating = IntegerField(
@@ -76,6 +63,7 @@ class ReviewForm(FlaskForm):
 
     submit = SubmitField('Submit Review')
 
+
 # ==================================================
 # AVAILABILITY HELPERS
 # ==================================================
@@ -86,7 +74,7 @@ def find_booking_conflict(car_id, pickup_date, return_date):
 
     Date ranges use [pickup_date, return_date).
 
-    This means a new booking can start on the same day
+    A new booking can start on the same day
     another booking ends.
     """
 
@@ -96,6 +84,7 @@ def find_booking_conflict(car_id, pickup_date, return_date):
         Booking.pickup_date < return_date,
         Booking.return_date > pickup_date
     ).first()
+
 
 # ==================================================
 # CAR AVAILABILITY API
@@ -130,19 +119,7 @@ def car_availability(car_id):
         'car_id': car_id,
         'unavailable_dates': unavailable_dates
     })
-=======
-    submit = SubmitField('Confirm Booking')
 
-
-class ReviewForm(FlaskForm):
-    rating = IntegerField(
-        'Rating (1-5)',
-        validators=[DataRequired()]
-    )
-    comment = TextAreaField('Comment')
-    submit = SubmitField('Submit Review')
-
->>>>>>> origin/master
 
 # ==================================================
 # CREATE BOOKING
@@ -152,15 +129,11 @@ class ReviewForm(FlaskForm):
 @login_required
 def book_car(car_id):
 
-<<<<<<< HEAD
     car = db.session.get(Car, car_id)
 
     if not car:
         abort(404)
 
-=======
-    car = Car.query.get_or_404(car_id)
->>>>>>> origin/master
     form = BookingForm()
 
     if form.validate_on_submit():
@@ -168,7 +141,6 @@ def book_car(car_id):
         pickup = form.pickup_date.data
         return_date = form.return_date.data
 
-<<<<<<< HEAD
         today = datetime.utcnow().date()
 
         if pickup < today:
@@ -180,17 +152,11 @@ def book_car(car_id):
 
         elif return_date <= pickup:
 
-=======
-        duration = (return_date - pickup).days
-
-        if duration <= 0:
->>>>>>> origin/master
             flash(
                 'Return date must be after pickup date.',
                 'danger'
             )
 
-<<<<<<< HEAD
         elif not car.availability:
 
             flash(
@@ -206,6 +172,7 @@ def book_car(car_id):
                 # Lock the car row while checking availability.
                 # This helps serialize competing booking requests
                 # on databases that support SELECT FOR UPDATE.
+
                 locked_car = (
                     db.session.query(Car)
                     .filter(Car.id == car_id)
@@ -270,22 +237,6 @@ def book_car(car_id):
                 customer_name = current_user.fullname
                 customer_email = current_user.email
 
-=======
-        else:
-            total_price = Decimal(duration) * car.price_per_day
-
-            booking = Booking(
-                user_id=current_user.id,
-                car_id=car.id,
-                pickup_date=pickup,
-                return_date=return_date,
-                total_price=total_price,
-                status='pending',
-            )
-
-            try:
-                db.session.add(booking)
->>>>>>> origin/master
                 db.session.commit()
 
                 # Notify customer
@@ -293,29 +244,17 @@ def book_car(car_id):
                     user=current_user,
                     title='Booking submitted successfully',
                     message=(
-<<<<<<< HEAD
                         f'Your booking for {car_name} has been submitted '
                         f'and is awaiting administrator approval. '
                         f'Booking reference: #{booking_reference}.'
-=======
-                        f'Your booking for {car.name} has been submitted '
-                        f'and is awaiting administrator approval. '
-                        f'Booking reference: #{booking.id}.'
->>>>>>> origin/master
                     ),
                     category='booking',
                     endpoint='booking.dashboard',
                     email_subject='RideNova - Booking Submitted',
                     email_body=(
-<<<<<<< HEAD
                         f'Hello {customer_name},\n\n'
                         f'Your booking for {car_name} has been submitted.\n'
                         f'Booking reference: #{booking_reference}\n'
-=======
-                        f'Hello {current_user.fullname},\n\n'
-                        f'Your booking for {car.name} has been submitted.\n'
-                        f'Booking reference: #{booking.id}\n'
->>>>>>> origin/master
                         f'Pickup date: {pickup}\n'
                         f'Return date: {return_date}\n'
                         f'Total price: KES {total_price}\n\n'
@@ -327,31 +266,18 @@ def book_car(car_id):
                 notify_admins(
                     title='New booking received',
                     message=(
-<<<<<<< HEAD
                         f'{customer_name} submitted a booking '
                         f'for {car_name}. '
                         f'Booking reference: #{booking_reference}.'
-=======
-                        f'{current_user.fullname} submitted a booking '
-                        f'for {car.name}. '
-                        f'Booking reference: #{booking.id}.'
->>>>>>> origin/master
                     ),
                     category='booking',
                     email_subject='RideNova - New Booking',
                     email_body=(
                         f'A new booking has been submitted.\n\n'
-<<<<<<< HEAD
                         f'Customer: {customer_name}\n'
                         f'Email: {customer_email}\n'
                         f'Vehicle: {car_name}\n'
                         f'Booking reference: #{booking_reference}\n'
-=======
-                        f'Customer: {current_user.fullname}\n'
-                        f'Email: {current_user.email}\n'
-                        f'Vehicle: {car.name}\n'
-                        f'Booking reference: #{booking.id}\n'
->>>>>>> origin/master
                         f'Pickup date: {pickup}\n'
                         f'Return date: {return_date}\n'
                         f'Total price: KES {total_price}\n'
@@ -366,15 +292,13 @@ def book_car(car_id):
                 return redirect(url_for('booking.dashboard'))
 
             except Exception:
+
                 db.session.rollback()
 
-<<<<<<< HEAD
                 current_app.logger.exception(
                     'Booking creation failed.'
                 )
 
-=======
->>>>>>> origin/master
                 flash(
                     'An error occurred while creating your booking. '
                     'Please try again.',
@@ -387,10 +311,7 @@ def book_car(car_id):
         form=form
     )
 
-<<<<<<< HEAD
-=======
 
->>>>>>> origin/master
 # ==================================================
 # CUSTOMER DASHBOARD
 # ==================================================
@@ -411,10 +332,7 @@ def dashboard():
         bookings=bookings
     )
 
-<<<<<<< HEAD
-=======
 
->>>>>>> origin/master
 # ==================================================
 # CUSTOMER PROFILE
 # ==================================================
@@ -435,10 +353,7 @@ def profile():
         bookings=bookings
     )
 
-<<<<<<< HEAD
-=======
 
->>>>>>> origin/master
 # ==================================================
 # PAYMENT HISTORY
 # ==================================================
@@ -459,19 +374,12 @@ def payment_history():
         bookings=bookings
     )
 
-<<<<<<< HEAD
-=======
 
->>>>>>> origin/master
 # ==================================================
 # CANCEL BOOKING
 # ==================================================
 
-<<<<<<< HEAD
 @booking_bp.route('/cancel/<int:booking_id>', methods=['POST'])
-=======
-@booking_bp.route('/cancel/<int:booking_id>')
->>>>>>> origin/master
 @login_required
 def cancel_booking(booking_id):
 
@@ -493,16 +401,12 @@ def cancel_booking(booking_id):
         customer_name = current_user.fullname
 
         try:
-<<<<<<< HEAD
+            # Preserve the booking record instead of deleting it.
             booking.status = 'cancelled'
-            db.session.commit()
 
-=======
-            db.session.delete(booking)
             db.session.commit()
 
             # Notify administrators about cancellation
->>>>>>> origin/master
             notify_admins(
                 title='Booking cancelled',
                 message=(
@@ -520,16 +424,17 @@ def cancel_booking(booking_id):
             )
 
             flash(
-<<<<<<< HEAD
                 'Booking cancelled successfully.',
-=======
-                'Booking cancelled and removed.',
->>>>>>> origin/master
                 'info'
             )
 
         except Exception:
+
             db.session.rollback()
+
+            current_app.logger.exception(
+                'Booking cancellation failed.'
+            )
 
             flash(
                 'Could not cancel your booking. Please try again.',
@@ -545,10 +450,7 @@ def cancel_booking(booking_id):
 
     return redirect(url_for('booking.dashboard'))
 
-<<<<<<< HEAD
-=======
 
->>>>>>> origin/master
 # ==================================================
 # ADD REVIEW
 # ==================================================
@@ -577,10 +479,7 @@ def add_review(booking_id):
 
         return redirect(url_for('booking.dashboard'))
 
-<<<<<<< HEAD
-=======
     # Check if review already exists
->>>>>>> origin/master
     existing_review = Review.query.filter_by(
         booking_id=booking.id
     ).first()
@@ -603,7 +502,6 @@ def add_review(booking_id):
             car_id=booking.car_id,
             booking_id=booking.id,
             rating=form.rating.data,
-<<<<<<< HEAD
             comment=form.comment.data
         )
 
@@ -619,33 +517,20 @@ def add_review(booking_id):
             return redirect(url_for('booking.dashboard'))
 
         except Exception:
+
             db.session.rollback()
+
+            current_app.logger.exception(
+                'Review submission failed.'
+            )
 
             flash(
                 'Could not submit your review. Please try again.',
                 'danger'
             )
-=======
-            comment=form.comment.data,
-        )
-
-        db.session.add(review)
-        db.session.commit()
-
-        flash(
-            'Review submitted successfully!',
-            'success'
-        )
-
-        return redirect(url_for('booking.dashboard'))
->>>>>>> origin/master
 
     return render_template(
         'add_review.html',
         form=form,
         booking=booking
-<<<<<<< HEAD
     )
-=======
-    )
->>>>>>> origin/master

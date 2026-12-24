@@ -11,10 +11,7 @@ from flask import (
     request,
     jsonify,
     current_app,
-<<<<<<< HEAD
     send_file,
-=======
->>>>>>> origin/master
 )
 from flask_login import login_required, current_user
 
@@ -28,11 +25,8 @@ from services.paypal_service import (
     PayPalError,
 )
 
-<<<<<<< HEAD
 from services.receipt_service import generate_payment_receipt
 
-=======
->>>>>>> origin/master
 
 payment_bp = Blueprint(
     "payment",
@@ -68,8 +62,15 @@ def get_paypal_amount(booking):
             str(current_app.config.get("KES_TO_USD_RATE", "0"))
         )
 
-        if kes_amount <= 0 or exchange_rate <= 0:
-            raise ValueError("Invalid booking amount or exchange rate.")
+        if (
+            not kes_amount.is_finite()
+            or not exchange_rate.is_finite()
+            or kes_amount <= 0
+            or exchange_rate <= 0
+        ):
+            raise ValueError(
+                "Invalid booking amount or exchange rate."
+            )
 
         return (kes_amount * exchange_rate).quantize(
             Decimal("0.01"),
@@ -84,14 +85,11 @@ def get_paypal_amount(booking):
 
 def has_pending_payment(booking, method=None):
     """
-<<<<<<< HEAD
     Check whether a genuine payment attempt is already pending.
-=======
-    A booking may default to pending before payment is initiated.
 
-    Only consider it an existing payment attempt if it has both
-    a payment method and a payment reference.
->>>>>>> origin/master
+    A new booking may default to payment_status='pending'.
+    It is considered an existing payment attempt only when it
+    has both a payment method and a payment reference.
     """
 
     if booking.payment_status != "pending":
@@ -123,6 +121,21 @@ def select_payment_method(booking_id):
         flash("This booking is already paid.", "info")
         return redirect(url_for("booking.dashboard"))
 
+    if booking.status != "pending":
+        flash(
+            "This booking is not eligible for payment.",
+            "warning",
+        )
+        return redirect(url_for("booking.dashboard"))
+
+    if has_pending_payment(booking):
+        flash(
+            "A payment request is already pending. "
+            "Please check its status before trying another payment.",
+            "warning",
+        )
+        return redirect(url_for("booking.dashboard"))
+
     return render_template(
         "payment_select.html",
         booking=booking,
@@ -146,7 +159,6 @@ def process_payment(booking_id):
         flash("This booking has already been paid.", "info")
         return redirect(url_for("booking.dashboard"))
 
-<<<<<<< HEAD
     if booking.status != "pending":
         flash(
             "This booking is not eligible for payment.",
@@ -154,8 +166,6 @@ def process_payment(booking_id):
         )
         return redirect(url_for("booking.dashboard"))
 
-=======
->>>>>>> origin/master
     payment_method = (
         request.form.get("payment_method") or ""
     ).strip().lower()
@@ -169,13 +179,7 @@ def process_payment(booking_id):
             )
         )
 
-<<<<<<< HEAD
-=======
-    # DIAGNOSTIC LOGGING
-    # This helps identify the actual booking and database
-    # being accessed when a payment is attempted.
-
->>>>>>> origin/master
+    # Diagnostic logging
     try:
         database_host = db.engine.url.host
         database_name = db.engine.url.database
@@ -190,24 +194,16 @@ def process_payment(booking_id):
         __file__,
         booking.id,
         booking.user_id,
-<<<<<<< HEAD
         payment_method,
-=======
-        booking.payment_method,
->>>>>>> origin/master
         booking.payment_status,
         booking.payment_id,
         database_host,
         database_name,
     )
 
-<<<<<<< HEAD
-    if has_pending_payment(booking):
-
-=======
     # Block only a genuine existing payment request.
     if has_pending_payment(booking):
->>>>>>> origin/master
+
         logger.warning(
             "PAYMENT BLOCKED | Booking: %s | "
             "Existing method: %s | Payment ID: %s",
@@ -300,10 +296,7 @@ def process_paypal_payment(booking):
 
         booking.payment_method = "paypal"
         booking.payment_id = order_id
-<<<<<<< HEAD
         booking.payment_receipt = None
-=======
->>>>>>> origin/master
         booking.payment_status = "pending"
 
         db.session.commit()
@@ -363,7 +356,10 @@ def paypal_return():
     order_id = (request.args.get("token") or "").strip()
 
     if not order_id:
-        flash("PayPal did not return a valid order reference.", "danger")
+        flash(
+            "PayPal did not return a valid order reference.",
+            "danger",
+        )
         return redirect(url_for("booking.dashboard"))
 
     booking = Booking.query.filter_by(
@@ -384,6 +380,13 @@ def paypal_return():
 
     if booking.payment_status == "paid":
         flash("This booking has already been paid.", "success")
+        return redirect(url_for("booking.dashboard"))
+
+    if booking.status != "pending":
+        flash(
+            "This booking is no longer eligible for payment.",
+            "warning",
+        )
         return redirect(url_for("booking.dashboard"))
 
     try:
@@ -447,7 +450,10 @@ def paypal_return():
                 "PayPal returned an invalid captured amount."
             )
 
-        if actual_amount != expected_amount:
+        if (
+            not actual_amount.is_finite()
+            or actual_amount != expected_amount
+        ):
             raise PayPalError(
                 "The PayPal payment amount does not match the booking."
             )
@@ -462,10 +468,7 @@ def paypal_return():
         booking.payment_status = "paid"
         booking.status = "approved"
         booking.payment_id = capture_id
-<<<<<<< HEAD
         booking.payment_receipt = str(capture_id)
-=======
->>>>>>> origin/master
 
         db.session.commit()
 
@@ -533,10 +536,7 @@ def paypal_cancel():
             if booking.payment_status != "paid":
                 booking.payment_status = "failed"
                 booking.payment_id = None
-<<<<<<< HEAD
                 booking.payment_receipt = None
-=======
->>>>>>> origin/master
 
                 try:
                     db.session.commit()
@@ -548,12 +548,8 @@ def paypal_cancel():
                     )
 
     flash(
-<<<<<<< HEAD
         "PayPal checkout was cancelled. "
         "You can select a payment method again.",
-=======
-        "PayPal checkout was cancelled. You can select a payment method again.",
->>>>>>> origin/master
         "info",
     )
 
@@ -589,11 +585,7 @@ def process_mpesa_payment(booking):
         if has_pending_payment(booking, method="mpesa"):
             flash(
                 "An M-Pesa payment request is already pending. "
-<<<<<<< HEAD
                 "Please check its status.",
-=======
-                "Please check your payment status.",
->>>>>>> origin/master
                 "info",
             )
             return redirect(url_for("booking.dashboard"))
@@ -614,7 +606,11 @@ def process_mpesa_payment(booking):
 
         amount = Decimal(str(booking.total_price))
 
-        if amount <= 0 or amount != amount.to_integral_value():
+        if (
+            not amount.is_finite()
+            or amount <= 0
+            or amount != amount.to_integral_value()
+        ):
             flash(
                 "Invalid booking payment amount. "
                 "M-Pesa payments must use a whole KES amount.",
@@ -647,10 +643,7 @@ def process_mpesa_payment(booking):
             booking.payment_method = None
             booking.payment_status = "failed"
             booking.payment_id = None
-<<<<<<< HEAD
             booking.payment_receipt = None
-=======
->>>>>>> origin/master
 
             db.session.commit()
 
@@ -678,11 +671,7 @@ def process_mpesa_payment(booking):
             )
 
             flash(
-<<<<<<< HEAD
                 "Safaricom did not return a valid payment request ID.",
-=======
-                "Safaricom did not return a payment request ID.",
->>>>>>> origin/master
                 "danger",
             )
 
@@ -695,10 +684,7 @@ def process_mpesa_payment(booking):
 
         booking.payment_method = "mpesa"
         booking.payment_id = checkout_request_id
-<<<<<<< HEAD
         booking.payment_receipt = None
-=======
->>>>>>> origin/master
         booking.payment_status = "pending"
 
         db.session.commit()
@@ -796,10 +782,6 @@ def mpesa_webhook():
             }), 400
 
         mpesa = get_mpesa_client()
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/master
         result = mpesa.validate_callback(callback_data)
 
         logger.info(
@@ -833,6 +815,7 @@ def mpesa_webhook():
                 "ResultDesc": "Callback received",
             }), 200
 
+        # Prevent duplicate processing.
         if booking.payment_status == "paid":
             return jsonify({
                 "ResultCode": 0,
@@ -862,11 +845,13 @@ def mpesa_webhook():
                 expected_amount = Decimal(str(booking.total_price))
                 actual_amount = Decimal(str(received_amount))
 
-<<<<<<< HEAD
+                if (
+                    not expected_amount.is_finite()
+                    or not actual_amount.is_finite()
+                ):
+                    raise ValueError("Non-finite callback amount.")
+
             except (InvalidOperation, ValueError, TypeError):
-=======
-            except (InvalidOperation, ValueError):
->>>>>>> origin/master
 
                 logger.error(
                     "Invalid callback amount for booking %s",
@@ -880,16 +865,11 @@ def mpesa_webhook():
 
             if actual_amount != expected_amount:
                 logger.error(
-<<<<<<< HEAD
                     "Payment amount mismatch for booking %s. "
                     "Expected: %s, received: %s",
                     booking.id,
                     expected_amount,
                     actual_amount,
-=======
-                    "Payment amount mismatch for booking %s",
-                    booking.id,
->>>>>>> origin/master
                 )
 
                 return jsonify({
@@ -897,12 +877,9 @@ def mpesa_webhook():
                     "ResultDesc": "Callback received",
                 }), 200
 
-<<<<<<< HEAD
             # Save the actual Safaricom receipt number.
             # Keep payment_id as the CheckoutRequestID.
             booking.payment_receipt = str(receipt).strip()
-=======
->>>>>>> origin/master
             booking.payment_status = "paid"
             booking.status = "approved"
 
@@ -912,11 +889,7 @@ def mpesa_webhook():
                 "M-Pesa payment confirmed for booking %s. "
                 "Receipt: %s, Phone: %s",
                 booking.id,
-<<<<<<< HEAD
                 booking.payment_receipt,
-=======
-                receipt,
->>>>>>> origin/master
                 received_phone,
             )
 
@@ -991,10 +964,7 @@ def check_mpesa_payment(booking_id):
         return jsonify({
             "status": booking.payment_status,
             "payment_id": booking.payment_id,
-<<<<<<< HEAD
             "payment_receipt": booking.payment_receipt,
-=======
->>>>>>> origin/master
             "response": response,
         }), 200
 
@@ -1008,7 +978,6 @@ def check_mpesa_payment(booking_id):
         return jsonify({
             "error": "Could not check payment status",
         }), 500
-<<<<<<< HEAD
 
 
 # --------------------------------------------------
@@ -1021,8 +990,8 @@ def download_receipt(booking_id):
     """
     Generate and download a PDF receipt for a successfully paid booking.
 
-    Access is restricted to the owner of the booking. Unpaid bookings
-    cannot receive a payment receipt.
+    Access is restricted to the owner of the booking.
+    Unpaid bookings cannot receive a payment receipt.
     """
 
     booking = get_booking_or_deny(booking_id)
@@ -1065,9 +1034,8 @@ def download_receipt(booking_id):
             booking.id,
         )
         flash(
-            "We could not generate your receipt right now. Please try again later.",
+            "We could not generate your receipt right now. "
+            "Please try again later.",
             "danger",
         )
         return redirect(url_for("booking.dashboard"))
-=======
->>>>>>> origin/master
