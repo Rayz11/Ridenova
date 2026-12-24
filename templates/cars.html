@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-5 text-center">
+    <h1 class="display-5">Browse Available Cars</h1>
+    <p class="text-muted">Find the perfect vehicle for your trip. Filter by type, price, and availability.</p>
+</div>
+
+<!-- Search and Filter Form -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <label for="search" class="form-label">Search</label>
+                <input type="text" class="form-control" id="search" name="search" 
+                       value="{{ search_params.get('search', '') }}" 
+                       placeholder="Car name, brand, or model">
+            </div>
+            <div class="col-md-2">
+                <label for="brand" class="form-label">Brand</label>
+                <select class="form-select" id="brand" name="brand">
+                    <option value="">All Brands</option>
+                    {% for b in brands %}
+                        <option value="{{ b }}" {% if search_params.get('brand') == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="transmission" class="form-label">Transmission</label>
+                <select class="form-select" id="transmission" name="transmission">
+                    <option value="">All Types</option>
+                    {% for t in transmissions %}
+                        <option value="{{ t }}" {% if search_params.get('transmission') == t %}selected{% endif %}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="fuel_type" class="form-label">Fuel Type</label>
+                <select class="form-select" id="fuel_type" name="fuel_type">
+                    <option value="">All Types</option>
+                    {% for f in fuel_types %}
+                        <option value="{{ f }}" {% if search_params.get('fuel_type') == f %}selected{% endif %}>{{ f }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1">
+                <label for="seats" class="form-label">Min Seats</label>
+                <input type="number" class="form-control" id="seats" name="seats" 
+                       value="{{ search_params.get('seats', '') }}" min="1" max="10">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <a href="{{ url_for('car.list_cars') }}" class="btn btn-outline-secondary">
+                    <i class="fas fa-times"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% if cars %}
+        {% for car in cars %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden" style="transition: all 0.3s ease;">
+                    <!-- Image Section -->
+                    <div style="height: 240px; overflow: hidden; background: #f5f5f5; position: relative;">
+                        {% if car.image_url %}
+                            <img src="{{ car.image_url }}" class="w-100 h-100" alt="{{ car.name }}" style="object-fit: cover;">
+                        {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                                <i class="fas fa-car fa-5x text-muted opacity-50"></i>
+                            </div>
+                        {% endif %}
+                        {% if car.brand_logo_url %}
+                        <div style="position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,0.92); border-radius: 8px; padding: 6px; box-shadow: 0 1px 6px rgba(0,0,0,0.12);">
+                            <img src="{{ car.brand_logo_url }}" alt="{{ car.brand }} logo" style="max-width: 60px; max-height: 40px; object-fit: contain;">
+                        </div>
+                        {% endif %}
+                        <!-- Price Badge Overlay -->
+                        <div style="position: absolute; top: 10px; right: 10px;">
+                            <span class="badge bg-primary fs-6">KES {{ "{:,.2f}".format(car.price_per_day) }}/day</span>
+                        </div>
+                        <!-- Availability Badge Overlay -->
+                        <div style="position: absolute; bottom: 10px; right: 10px;">
+                            <span class="badge {% if car.availability %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if car.availability %}<i class="fas fa-check-circle me-1"></i>Available{% else %}<i class="fas fa-ban me-1"></i>Unavailable{% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body">
+                        <!-- Car Title -->
+                        <h5 class="card-title mb-1">{{ car.name }}</h5>
+                        <p class="text-muted small mb-3">
+                            <i class="fas fa-calendar me-1"></i>{{ car.brand }} • {{ car.model }} • {{ car.year }}
+                        </p>
+                        
+                        <!-- Features Grid -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-cogs text-primary me-2"></i>
+                                    <small><strong>{{ car.transmission }}</strong></small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-gas-pump text-primary me-2"></i>
+                                    <small><strong>{{ car.fuel_type }}</strong></small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-users text-primary me-2"></i>
+                                    <small><strong>{{ car.seats }} seats</strong></small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-star text-warning me-2"></i>
+                                    <small><strong>{{ "%.1f"|format(reviews[car.id] if reviews[car.id] else 0) if reviews else 0 }}/5</strong></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-white border-top">
+                        <a href="{{ url_for('car.car_detail', car_id=car.id) }}" class="btn btn-primary w-100">
+                            <i class="fas fa-info-circle me-2"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info text-center py-5">
+                <i class="fas fa-search fa-3x mb-3"></i>
+                <h4>No Cars Found</h4>
+                <p class="text-muted mb-0">No cars match your search criteria. Try adjusting your filters.</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .card {
+        transition: all 0.3s ease;
+    }
+    .card:hover {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

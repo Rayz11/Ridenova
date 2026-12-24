@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2><i class="fas fa-calendar-check me-2"></i>Manage Bookings</h2>
+            <p class="text-muted">Approve, complete, or cancel customer bookings</p>
+        </div>
+    </div>
+
+    {% if bookings %}
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Car</th>
+                                <th>Pickup Date</th>
+                                <th>Return Date</th>
+                                <th>Total Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for booking in bookings %}
+                                <tr>
+                                    <td>#{{ booking.id }}</td>
+                                    <td>
+                                        <strong>{{ booking.user.fullname }}</strong><br>
+                                        <small class="text-muted">{{ booking.user.email }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>{{ booking.car.name }}</strong><br>
+                                        <small class="text-muted">{{ booking.car.brand }} {{ booking.car.model }}</small>
+                                    </td>
+                                    <td>{{ booking.pickup_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ booking.return_date.strftime('%Y-%m-%d') }}</td>
+                                    <td><strong>KES {{ "{:,.2f}".format(booking.total_price) }}</strong></td>
+                                    <td>
+                                        <span class="badge
+                                            {% if booking.status == 'pending' %}bg-warning
+                                            {% elif booking.status == 'approved' %}bg-success
+                                            {% elif booking.status == 'cancelled' %}bg-danger
+                                            {% elif booking.status == 'completed' %}bg-info
+                                            {% endif %}">
+                                            {{ booking.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if booking.status == 'pending' %}
+                                            <a href="{{ url_for('admin.approve_booking', booking_id=booking.id) }}" class="btn btn-sm btn-success me-1">
+                                                <i class="fas fa-check"></i> Approve
+                                            </a>
+                                            <a href="{{ url_for('admin.cancel_admin_booking', booking_id=booking.id) }}" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </a>
+                                        {% elif booking.status == 'approved' %}
+                                            <a href="{{ url_for('admin.complete_booking', booking_id=booking.id) }}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-check-double"></i> Complete
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+            <h4>No bookings yet</h4>
+            <p class="text-muted">Bookings will appear here once customers make reservations.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Complete Your Payment</h3>
+            </div>
+            <div class="card-body">
+                <!-- Booking Summary -->
+                <div class="border rounded p-3 mb-4 bg-light">
+                    <h5>Booking Summary</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Car:</strong> {{ booking.car.name }}</p>
+                            <p><strong>Pickup Date:</strong> {{ booking.pickup_date.strftime('%B %d, %Y') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Return Date:</strong> {{ booking.return_date.strftime('%B %d, %Y') }}</p>
+                            <p><strong>Total Amount:</strong> <span class="text-success fw-bold">KES {{ "{:,.2f}".format(booking.total_price) }}</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Selection -->
+                <h5 class="mb-3">Select Payment Method</h5>
+                <form id="paymentForm" method="POST" action="{{ url_for('payment.process_payment', booking_id=booking.id) }}">
+                    <div class="row g-3">
+                        <!-- PayPal -->
+                        <div class="col-md-6">
+                            <div class="form-check payment-option border rounded p-3">
+                                <input class="form-check-input" type="radio" name="payment_method" id="paypal" value="paypal" required>
+                                <label class="form-check-label w-100" for="paypal">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fab fa-paypal fa-2x text-primary me-3"></i>
+                                        <div>
+                                            <strong>PayPal</strong>
+                                            <br>
+                                            <small class="text-muted">Pay with your PayPal account</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Stripe (Credit Card) -->
+                        <div class="col-md-6">
+                            <div class="form-check payment-option border rounded p-3">
+                                <input class="form-check-input" type="radio" name="payment_method" id="stripe" value="stripe" required>
+                                <label class="form-check-label w-100" for="stripe">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fab fa-cc-visa fa-2x text-info me-3"></i>
+                                        <div>
+                                            <strong>Credit/Debit Card</strong>
+                                            <br>
+                                            <small class="text-muted">Visa, Mastercard, American Express</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- M-Pesa -->
+                        <div class="col-md-6">
+                            <div class="form-check payment-option border rounded p-3">
+                                <input class="form-check-input" type="radio" name="payment_method" id="mpesa" value="mpesa" required>
+                                <label class="form-check-label w-100" for="mpesa">
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                            <strong>M</strong>
+                                        </div>
+                                        <div>
+                                            <strong>M-Pesa</strong>
+                                            <br>
+                                            <small class="text-muted">Mobile money (Kenya)</small>
+                                        </div>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ url_for('booking.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-success btn-lg" id="payButton">
+                            <i class="fas fa-credit-card me-2"></i>Pay KES {{ "{:,.2f}".format(booking.total_price) }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.payment-option {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.payment-option:hover {
+    border-color: #007bff !important;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.1);
+}
+
+.payment-option input[type="radio"]:checked ~ label {
+    border-color: #007bff;
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.2);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const paymentOptions = document.querySelectorAll('.payment-option');
+    
+    paymentOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            const radio = this.querySelector('input[type="radio"]');
+            radio.checked = true;
+            
+            // Remove selected class from all options
+            paymentOptions.forEach(opt => opt.classList.remove('selected'));
+            // Add selected class to clicked option
+            this.classList.add('selected');
+        });
+    });
+});
+</script>
+{% endblock %}

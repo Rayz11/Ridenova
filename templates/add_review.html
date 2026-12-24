@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Write a Review</h4>
+                    <p class="mb-0">Share your experience with {{ booking.car.name }}</p>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6>{{ booking.car.name }}</h6>
+                                    <p class="mb-1"><strong>{{ booking.car.brand }} {{ booking.car.model }}</strong></p>
+                                    <p class="mb-1">Booked: {{ booking.created_at.strftime('%B %d, %Y') }}</p>
+                                    <p class="mb-0">Duration: {{ (booking.return_date - booking.pickup_date).days }} days</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-center">
+                                {% if booking.car.image %}
+                                    <img src="{{ url_for('static', filename='uploads/' + booking.car.image) }}" class="img-fluid rounded" alt="{{ booking.car.name }}" style="max-height: 200px;">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/300x200?text={{ booking.car.name }}" class="img-fluid rounded" alt="No Image">
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        <div class="mb-3">
+                            <label for="rating" class="form-label">Rating</label>
+                            <select class="form-control" id="rating" name="rating" required>
+                                <option value="">Select rating</option>
+                                <option value="5" {% if form.rating.data == 5 %}selected{% endif %}>⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4" {% if form.rating.data == 4 %}selected{% endif %}>⭐⭐⭐⭐ Very Good</option>
+                                <option value="3" {% if form.rating.data == 3 %}selected{% endif %}>⭐⭐⭐ Good</option>
+                                <option value="2" {% if form.rating.data == 2 %}selected{% endif %}>⭐⭐ Fair</option>
+                                <option value="1" {% if form.rating.data == 1 %}selected{% endif %}>⭐ Poor</option>
+                            </select>
+                            {% if form.rating.errors %}
+                                {% for error in form.rating.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.comment.label(class="form-label") }}
+                            {{ form.comment(class="form-control", rows="4", placeholder="Tell others about your experience...") }}
+                            {% if form.comment.errors %}
+                                {% for error in form.comment.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('booking.dashboard') }}" class="btn btn-secondary">Cancel</a>
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

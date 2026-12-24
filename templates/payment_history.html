@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2 class="mb-4">Payment History</h2>
+
+{% if bookings %}
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Car</th>
+                            <th>Booking Date</th>
+                            <th>Duration</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment Method</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td>#{{ booking.id }}</td>
+                                <td>{{ booking.car.name }} ({{ booking.car.brand }} {{ booking.car.model }})</td>
+                                <td>{{ booking.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ (booking.return_date - booking.pickup_date).days }} days</td>
+                                <td><strong>KES {{ "{:,.2f}".format(booking.total_price) }}</strong></td>
+                                <td>
+                                    <span class="badge
+                                        {% if booking.status == 'pending' %}bg-warning
+                                        {% elif booking.status == 'approved' %}bg-success
+                                        {% elif booking.status == 'cancelled' %}bg-danger
+                                        {% elif booking.status == 'completed' %}bg-info
+                                        {% endif %}">
+                                        {{ booking.status.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if booking.status == 'completed' %}
+                                        <span class="text-success">✓ Paid</span>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5>Total Amount Paid</h5>
+                    <h3 class="text-success">KES {{ "{:,.2f}".format(bookings|selectattr('status', 'equalto', 'completed')|sum(attribute='total_price')) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card bg-light">
+                <div class="card-body text-center">
+                    <h5>Pending Payments</h5>
+                    <h3 class="text-warning">KES {{ "{:,.2f}".format(bookings|selectattr('status', 'equalto', 'pending')|sum(attribute='total_price')) }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info">
+        <h4>No payment history found.</h4>
+        <p>You haven't made any bookings yet. <a href="{{ url_for('car.list_cars') }}">Browse available cars</a> to make your first booking.</p>
+    </div>
+{% endif %}
+{% endblock %}

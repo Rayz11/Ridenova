@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1"><i class="fas fa-bell me-2"></i>Notifications</h2>
+        <p class="text-muted mb-0">Booking and payment updates from RideNova.</p>
+    </div>
+    {% if notifications %}
+    <form method="POST" action="{{ url_for('notifications.mark_all_read') }}">
+        <button class="btn btn-outline-primary" type="submit">
+            <i class="fas fa-check-double me-1"></i>Mark all as read
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+{% if notifications %}
+    <div class="list-group shadow-sm">
+        {% for notification in notifications %}
+        <div class="list-group-item py-3 {% if not notification.is_read %}border-start border-4 border-primary{% endif %}">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+                <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        <strong>{{ notification.title }}</strong>
+                        {% if not notification.is_read %}<span class="badge bg-primary">New</span>{% endif %}
+                    </div>
+                    <p class="mb-1">{{ notification.message }}</p>
+                    <small class="text-muted">{{ notification.created_at.strftime('%d %b %Y, %I:%M %p') }}</small>
+                </div>
+                {% if not notification.is_read %}
+                <form method="POST" action="{{ url_for('notifications.mark_read', notification_id=notification.id) }}">
+                                <button class="btn btn-sm btn-outline-secondary" type="submit">Mark read</button>
+                </form>
+                {% elif notification.link %}
+                <a class="btn btn-sm btn-outline-primary" href="{{ notification.link }}">View</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card"><div class="card-body text-center py-5">
+        <i class="far fa-bell-slash fa-3x text-muted mb-3"></i>
+        <h5>No notifications yet</h5>
+        <p class="text-muted mb-0">We'll let you know when something changes with your bookings or payments.</p>
+    </div></div>
+{% endif %}
+{% endblock %}

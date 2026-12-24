@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero-section bg-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h1 class="display-4 fw-bold">Rent Your Dream Car Today</h1>
+                <p class="lead mb-4">Choose from our wide selection of premium vehicles. Easy booking, competitive prices, and exceptional service.</p>
+                <a href="{{ url_for('car.list_cars') }}" class="btn btn-light btn-lg me-3">Browse Cars</a>
+                {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">Get Started</a>
+                {% endif %}
+            </div>
+        
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2 class="display-5">Why Choose Us?</h2>
+            <p class="lead text-muted">Experience the best car rental service with these amazing features</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-car text-primary" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">Wide Selection</h5>
+                    <p class="card-text">Choose from hundreds of vehicles including luxury cars, SUVs, and economy options.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-shield-alt text-success" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">Insurance Included</h5>
+                    <p class="card-text">All rentals come with comprehensive insurance coverage for your peace of mind.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-clock text-warning" style="font-size: 3rem;"></i>
+                    </div>
+                    <h5 class="card-title">24/7 Support</h5>
+                    <p class="card-text">Our customer support team is available around the clock to assist you.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-light py-5">
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-12">
+                <h2 class="display-5">Featured Vehicles</h2>
+                <p class="lead text-muted">Check out some of our most popular rental cars</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            {% for car in featured_cars %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        {% if car.image_url %}
+                            <img src="{{ car.image_url }}" class="card-img-top" alt="{{ car.name }}">
+                        {% else %}
+                            <img src="https://via.placeholder.com/300x200?text={{ car.name }}" class="card-img-top" alt="{{ car.name }}">
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ car.name }}</h5>
+                            <p class="card-text">
+                                <strong>{{ car.brand }} {{ car.model }}</strong><br>
+                                <strong>Price:</strong> Kes{{ car.price_per_day }}/day
+                            </p>
+                            <a href="{{ url_for('car.car_detail', car_id=car.id) }}" class="btn btn-primary">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{{ url_for('car.list_cars') }}" class="btn btn-outline-primary btn-lg">View All Cars</a>
+        </div>
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row text-center">
+        <div class="col-12">
+            <h2 class="display-5">What Our Customers Say</h2>
+            <p class="lead text-muted">Don't just take our word for it</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-3">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="card-text">"Excellent service! The car was clean and well-maintained. Will definitely rent again."</p>
+                    <footer class="blockquote-footer">John D., Nairobi</footer>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="card-text">"Great prices and easy booking process. The staff was very helpful throughout."</p>
+                    <footer class="blockquote-footer">Sarah M., Mombasa</footer>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="mb-3">
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                        <i class="fas fa-star text-warning"></i>
+                    </div>
+                    <p class="card-text">"Reliable service and well-maintained vehicles. Highly recommended for anyone visiting Kenya."</p>
+                    <footer class="blockquote-footer">Mike R., Kisumu</footer>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

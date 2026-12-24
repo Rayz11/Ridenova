@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">{{ title }}</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.name.label(class="form-label") }}
+                                {{ form.name(class="form-control") }}
+                                {% if form.name.errors %}
+                                    {% for error in form.name.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.brand.label(class="form-label") }}
+                                {{ form.brand(class="form-control") }}
+                                {% if form.brand.errors %}
+                                    {% for error in form.brand.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.model.label(class="form-label") }}
+                                {{ form.model(class="form-control") }}
+                                {% if form.model.errors %}
+                                    {% for error in form.model.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.year.label(class="form-label") }}
+                                {{ form.year(class="form-control") }}
+                                {% if form.year.errors %}
+                                    {% for error in form.year.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.price_per_day.label(class="form-label") }}
+                                {{ form.price_per_day(class="form-control") }}
+                                {% if form.price_per_day.errors %}
+                                    {% for error in form.price_per_day.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.seats.label(class="form-label") }}
+                                {{ form.seats(class="form-control") }}
+                                {% if form.seats.errors %}
+                                    {% for error in form.seats.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.transmission.label(class="form-label") }}
+                                {{ form.transmission(class="form-control") }}
+                                {% if form.transmission.errors %}
+                                    {% for error in form.transmission.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.fuel_type.label(class="form-label") }}
+                                {{ form.fuel_type(class="form-control") }}
+                                {% if form.fuel_type.errors %}
+                                    {% for error in form.fuel_type.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            {{ form.image.label(class="form-label") }}
+                            {{ form.image(class="form-control") }}
+                            {% if form.image.errors %}
+                                {% for error in form.image.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <div class="card bg-light p-3 mb-3">
+                                <p class="text-muted mb-2"><strong>OR</strong></p>
+                                {{ form.image_url.label(class="form-label") }}
+                                {{ form.image_url(class="form-control", placeholder="https://example.com/car-image.jpg") }}
+                                {% if form.image_url.errors %}
+                                    {% for error in form.image_url.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            {% if car and car.image_url %}
+                                <div class="mt-2 alert alert-info">
+                                    <p class="text-muted mb-2"><strong>Current image:</strong></p>
+                                    <img src="{{ car.image_url }}" alt="{{ car.name }}" style="max-width: 300px; height: auto; border-radius: 5px;">
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            {{ form.brand_logo.label(class="form-label") }}
+                            {{ form.brand_logo(class="form-control") }}
+                            {% if form.brand_logo.errors %}
+                                {% for error in form.brand_logo.errors %}
+                                    <div class="text-danger">{{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <div class="card bg-light p-3 mb-3">
+                                <p class="text-muted mb-2"><strong>OR</strong></p>
+                                {{ form.brand_logo_url.label(class="form-label") }}
+                                {{ form.brand_logo_url(class="form-control", placeholder="https://example.com/brand-logo.png") }}
+                                {% if form.brand_logo_url.errors %}
+                                    {% for error in form.brand_logo_url.errors %}
+                                        <div class="text-danger">{{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            {% if car and car.brand_logo_url %}
+                                <div class="mt-2 alert alert-info">
+                                    <p class="text-muted mb-2"><strong>Current brand logo:</strong></p>
+                                    <img src="{{ car.brand_logo_url }}" alt="{{ car.brand }} logo" style="max-width: 150px; height: auto; border-radius: 5px;">
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.availability(class="form-check-input") }}
+                                {{ form.availability.label(class="form-check-label") }}
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('admin.manage_cars') }}" class="btn btn-secondary">Back to Cars</a>
+                </div>
+            </div>
+
+            <!-- Reviews Section -->
+            {% if car and reviews %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4>Reviews for {{ car.name }}</h4>
+                </div>
+                <div class="card-body">
+                    {% if reviews %}
+                        <div class="list-group">
+                            {% for review in reviews %}
+                            <div class="list-group-item">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">{{ review.user.name if review.user else 'Anonymous' }}</h6>
+                                    <small class="text-muted">
+                                        {% for star in range(review.rating) %}
+                                            ★
+                                        {% endfor %}
+                                        {{ review.rating }}/5
+                                    </small>
+                                </div>
+                                <p class="mb-1">{{ review.comment }}</p>
+                                <small class="text-muted">{{ review.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No reviews yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

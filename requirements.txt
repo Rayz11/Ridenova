@@ -1,0 +1,48 @@
+
+Flask==3.1.2
+Flask-SQLAlchemy==3.0.3
+Flask-Login==0.6.3
+Flask-Mail==0.10.0
+Flask-Migrate==4.0.4
+Flask-WTF==1.2.2
+Flask-Dance==7.1.0
+flask-cors==6.0.4
+
+SQLAlchemy==2.0.41
+greenlet==3.2.3
+alembic==1.17.2
+
+gunicorn==22.0.0
+
+# Database drivers
+psycopg[binary]==3.3.4
+PyMySQL==1.1.2
+
+# Security and authentication
+bcrypt==4.0.1
+cryptography==44.0.1
+email_validator==2.2.0
+
+# Environment configuration
+python-dotenv==1.0.1
+
+# HTTP requests and OAuth
+requests==2.31.0
+requests-oauthlib==2.0.0
+oauthlib==3.3.1
+
+# Flask dependencies
+Jinja2==3.1.4
+Werkzeug==3.1.5
+WTForms==3.2.1
+itsdangerous==2.2.0
+click==8.1.7
+blinker==1.9.0
+
+# Images, QR codes and PDF generation
+Pillow==11.0.0
+qrcode==8.2
+reportlab==4.4.10
+
+# Date and time utilities
+python-dateutil==2.9.0.post0

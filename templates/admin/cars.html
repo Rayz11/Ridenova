@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-car me-2"></i>Manage Cars</h2>
+                    <p class="text-muted">Add, edit, and manage your car inventory</p>
+                </div>
+                <a href="{{ url_for('admin.add_car') }}" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus me-2"></i>Add New Car
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if cars %}
+        <div class="row g-4">
+            {% for car in cars %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 overflow-hidden hover-shadow" style="transition: all 0.3s ease;">
+                        <!-- Image Section -->
+                        <div style="height: 220px; overflow: hidden; background: #f5f5f5;">
+                            {% if car.image_url %}
+                                <img src="{{ car.image_url }}" class="w-100 h-100" alt="{{ car.name }}" style="object-fit: cover;">
+                            {% else %}
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-light">
+                                    <i class="fas fa-image fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-body">
+                            <!-- Car Info -->
+                            <h5 class="card-title mb-1">{{ car.name }}</h5>
+                            <p class="text-muted small mb-3">{{ car.brand }} • {{ car.model }} • {{ car.year }}</p>
+                            
+                            <!-- Details Grid -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <small class="d-block text-muted">Price/Day</small>
+                                    <strong class="text-primary">KES {{ "{:,.2f}".format(car.price_per_day) }}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="d-block text-muted">Seats</small>
+                                    <strong>{{ car.seats }}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="d-block text-muted">Transmission</small>
+                                    <strong class="small">{{ car.transmission }}</strong>
+                                </div>
+                                <div class="col-6">
+                                    <small class="d-block text-muted">Fuel</small>
+                                    <strong class="small">{{ car.fuel_type }}</strong>
+                                </div>
+                            </div>
+                            
+                            <!-- Availability Badge -->
+                            <div class="mb-3">
+                                <span class="badge {% if car.availability %}bg-success{% else %}bg-danger{% endif %} w-100 py-2">
+                                    {% if car.availability %}<i class="fas fa-check-circle me-1"></i>Available{% else %}<i class="fas fa-ban me-1"></i>Unavailable{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="card-footer bg-white border-top">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('admin.edit_car', car_id=car.id) }}" class="btn btn-primary btn-sm">
+                                    <i class="fas fa-edit me-1"></i>Edit Car
+                                </a>
+                                <a href="{{ url_for('admin.delete_car', car_id=car.id) }}" class="btn btn-danger btn-sm"
+                                   onclick="return confirm('⚠️ Delete {{ car.name }}?\n\nThis action cannot be undone.')">
+                                    <i class="fas fa-trash me-1"></i>Delete Car
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <i class="fas fa-car-side fa-3x mb-3"></i>
+            <h4>No Cars in Inventory</h4>
+            <p class="text-muted mb-3">Your car fleet is empty. Start by adding your first vehicle.</p>
+            <a href="{{ url_for('admin.add_car') }}" class="btn btn-primary">
+                <i class="fas fa-plus me-2"></i>Add Your First Car
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .hover-shadow:hover {
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+        transform: translateY(-5px);
+    }
+</style>
+{% endblock %}

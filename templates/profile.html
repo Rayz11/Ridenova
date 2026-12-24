@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle text-primary" style="font-size: 4rem;"></i>
+                    </div>
+                    <h5>{{ current_user.fullname }}</h5>
+                    <p class="text-muted">{{ current_user.email }}</p>
+                    <span class="badge bg-primary">{{ current_user.role.title() }}</span>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6>Quick Links</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item"><a href="{{ url_for('booking.dashboard') }}" class="text-decoration-none">My Bookings</a></li>
+                        <li class="list-group-item"><a href="{{ url_for('booking.payment_history') }}" class="text-decoration-none">Payment History</a></li>
+                        <li class="list-group-item"><a href="{{ url_for('auth.logout') }}" class="text-decoration-none text-danger">Logout</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Profile Information</h5>
+                </div>
+                <div class="card-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="fullname" class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="fullname" value="{{ current_user.fullname }}" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" value="{{ current_user.email }}" readonly>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="text" class="form-control" id="phone" value="{{ current_user.phone }}" readonly>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="role" class="form-label">Account Type</label>
+                                <input type="text" class="form-control" id="role" value="{{ current_user.role.title() }}" readonly>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="joined" class="form-label">Member Since</label>
+                            <input type="text" class="form-control" id="joined" value="{{ current_user.created_at.strftime('%B %d, %Y') }}" readonly>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="alert('Profile editing coming soon!')">Edit Profile</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>Account Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h4 class="text-primary">{{ bookings|length }}</h4>
+                            <p class="mb-0">Total Bookings</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-success">{{ bookings|selectattr('status', 'equalto', 'completed')|list|length }}</h4>
+                            <p class="mb-0">Completed</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-warning">{{ bookings|selectattr('status', 'equalto', 'pending')|list|length }}</h4>
+                            <p class="mb-0">Pending</p>
+                        </div>
+                        <div class="col-md-3">
+                            <h4 class="text-info">KES {{ "{:,.2f}".format(bookings|sum(attribute='total_price')) }}</h4>
+                            <p class="mb-0">Total Spent</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

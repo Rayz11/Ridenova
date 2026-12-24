@@ -1,0 +1,1016 @@
+<<<<<<< HEAD
+
+=======
+>>>>>>> origin/master
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+<<<<<<< HEAD
+    <div class="col-lg-10">
+
+        <div class="card shadow-sm border-0">
+
+=======
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+>>>>>>> origin/master
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">Book {{ car.name }}</h3>
+                <small>{{ car.brand }} {{ car.model }} • {{ car.year }}</small>
+            </div>
+<<<<<<< HEAD
+
+            <div class="card-body">
+
+                <div class="row g-4">
+
+                    <!-- VEHICLE INFORMATION -->
+                    <div class="col-md-5">
+
+                        <div class="mb-4">
+                            {% if car.image %}
+                                <img
+                                    src="{{ url_for('static', filename='uploads/' + car.image) }}"
+                                    class="img-fluid rounded"
+                                    alt="{{ car.name }}"
+                                >
+                            {% else %}
+                                <div class="bg-light rounded p-5 text-center">
+                                    <i class="fas fa-car fa-4x text-secondary"></i>
+                                    <p class="mt-2 mb-0">No vehicle image available</p>
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <ul class="list-group list-group-flush">
+
+                            <li class="list-group-item">
+                                <strong>Price:</strong>
+                                KES {{ "{:,.2f}".format(car.price_per_day) }}/day
+                            </li>
+
+                            <li class="list-group-item">
+                                <strong>Transmission:</strong>
+                                {{ car.transmission }}
+                            </li>
+
+                            <li class="list-group-item">
+                                <strong>Fuel Type:</strong>
+                                {{ car.fuel_type }}
+                            </li>
+
+                            <li class="list-group-item">
+                                <strong>Seats:</strong>
+                                {{ car.seats }}
+                            </li>
+
+                            <li class="list-group-item">
+                                <strong>Availability:</strong>
+
+                                <span class="badge {% if car.availability %}bg-success{% else %}bg-danger{% endif %}">
+                                    {% if car.availability %}
+                                        Available
+                                    {% else %}
+                                        Unavailable
+                                    {% endif %}
+                                </span>
+                            </li>
+
+                        </ul>
+
+                        <div class="alert alert-info mt-3">
+                            <strong>Rental information</strong>
+                            <p class="mb-0 small">
+                                Select your pickup and return dates.
+                                The total price is calculated using
+                                the number of rental days.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- BOOKING FORM AND CALENDAR -->
+                    <div class="col-md-7">
+
+                        <h4 class="mb-3">Reservation Details</h4>
+
+                        {% if not car.availability %}
+
+                            <div class="alert alert-danger">
+                                This vehicle is currently unavailable
+                                for booking.
+                            </div>
+
+                        {% else %}
+
+                            <!-- AVAILABILITY CALENDAR -->
+                            <div class="card border mb-4">
+
+                                <div class="card-header bg-light">
+                                    <div class="d-flex justify-content-between align-items-center">
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            id="previousMonth"
+                                            aria-label="Previous month"
+                                        >
+                                            <i class="fas fa-chevron-left"></i>
+                                        </button>
+
+                                        <h5 class="mb-0" id="calendarTitle">
+                                            Loading calendar...
+                                        </h5>
+
+                                        <button
+                                            type="button"
+                                            class="btn btn-outline-secondary btn-sm"
+                                            id="nextMonth"
+                                            aria-label="Next month"
+                                        >
+                                            <i class="fas fa-chevron-right"></i>
+                                        </button>
+
+                                    </div>
+                                </div>
+
+                                <div class="card-body">
+
+                                    <div class="d-flex flex-wrap gap-3 mb-3 small">
+
+                                        <span>
+                                            <span class="availability-dot available-dot"></span>
+                                            Available
+                                        </span>
+
+                                        <span>
+                                            <span class="availability-dot booked-dot"></span>
+                                            Reserved
+                                        </span>
+
+                                        <span>
+                                            <span class="availability-dot selected-dot"></span>
+                                            Selected
+                                        </span>
+
+                                    </div>
+
+                                    <div id="availabilityCalendar"
+                                         class="availability-calendar">
+
+                                        <div class="text-center text-muted py-4">
+                                            Loading availability...
+                                        </div>
+
+                                    </div>
+
+                                    <div id="calendarMessage"
+                                         class="small text-muted mt-3">
+                                        Select an available date for pickup,
+                                        then select your return date.
+                                    </div>
+
+                                </div>
+                            </div>
+
+
+                            <!-- BOOKING FORM -->
+                            <form method="POST" id="bookingForm">
+
+                                {{ form.hidden_tag() }}
+
+                                <div class="mb-3">
+
+                                    {{ form.pickup_date.label(class="form-label") }}
+
+                                    {{ form.pickup_date(
+                                        class="form-control",
+                                        id="pickup_date",
+                                        required=true
+                                    ) }}
+
+                                    {% for error in form.pickup_date.errors %}
+                                        <div class="text-danger small">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+
+
+                                <div class="mb-3">
+
+                                    {{ form.return_date.label(class="form-label") }}
+
+                                    {{ form.return_date(
+                                        class="form-control",
+                                        id="return_date",
+                                        required=true
+                                    ) }}
+
+                                    {% for error in form.return_date.errors %}
+                                        <div class="text-danger small">
+                                            {{ error }}
+                                        </div>
+                                    {% endfor %}
+
+                                </div>
+
+
+                                <div class="alert alert-info">
+                                    <strong>Booking duration:</strong>
+                                    <span id="duration">0 days</span>
+                                    <br>
+
+                                    <strong>Estimated total:</strong>
+                                    KES <span id="totalPrice">0.00</span>
+
+                                    <hr>
+
+                                    <small>
+                                        Your booking will be subject to
+                                        availability confirmation.
+                                    </small>
+                                </div>
+
+
+                                <div id="bookingError"
+                                     class="alert alert-danger d-none">
+                                </div>
+
+
+                                <div class="d-grid">
+
+                                    {{ form.submit(
+                                        class="btn btn-primary btn-lg",
+                                        id="submitBooking"
+                                    ) }}
+
+                                </div>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+
+<style>
+    .availability-calendar {
+        width: 100%;
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+    }
+
+    .calendar-heading {
+        text-align: center;
+        font-size: 12px;
+        font-weight: bold;
+        padding: 8px 0;
+        color: #6c757d;
+    }
+
+    .calendar-day {
+        min-height: 42px;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        background: #d1e7dd;
+        color: #155724;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .calendar-day:hover:not(:disabled) {
+        border: 2px solid #0d6efd;
+    }
+
+    .calendar-day.booked {
+        background: #f8d7da;
+        color: #842029;
+        cursor: not-allowed;
+    }
+
+    .calendar-day.selected {
+        background: #0d6efd;
+        color: white;
+        border-color: #0d6efd;
+    }
+
+    .calendar-day.today {
+        outline: 2px solid #0d6efd;
+        outline-offset: 1px;
+    }
+
+    .calendar-day:disabled {
+        opacity: 0.75;
+    }
+
+    .calendar-empty {
+        min-height: 42px;
+    }
+
+    .availability-dot {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        margin-right: 4px;
+    }
+
+    .available-dot {
+        background: #198754;
+    }
+
+    .booked-dot {
+        background: #dc3545;
+    }
+
+    .selected-dot {
+        background: #0d6efd;
+    }
+</style>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const pickupInput = document.getElementById('pickup_date');
+    const returnInput = document.getElementById('return_date');
+    const bookingForm = document.getElementById('bookingForm');
+
+    if (!pickupInput || !returnInput || !bookingForm) {
+        return;
+    }
+
+    const calendar = document.getElementById('availabilityCalendar');
+    const calendarTitle = document.getElementById('calendarTitle');
+    const calendarMessage = document.getElementById('calendarMessage');
+
+    const bookingError = document.getElementById('bookingError');
+    const submitButton = document.getElementById('submitBooking');
+
+    const durationDisplay = document.getElementById('duration');
+    const totalPriceDisplay = document.getElementById('totalPrice');
+
+    const carId = {{ car.id }};
+    const pricePerDay = Number({{ car.price_per_day | tojson }});
+
+    const availabilityUrl = {{ url_for('booking.car_availability', car_id=car.id) | tojson }};
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    const todayString = formatDate(today);
+
+    let currentMonth = new Date(
+        today.getFullYear(),
+        today.getMonth(),
+        1
+    );
+
+    let unavailableRanges = [];
+
+    let availabilityLoaded = false;
+
+
+    // --------------------------------------------------
+    // DATE HELPERS
+    // --------------------------------------------------
+
+    function formatDate(date) {
+
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+
+        return `${year}-${month}-${day}`;
+    }
+
+
+    function parseDate(value) {
+
+        if (!value) {
+            return null;
+        }
+
+        const parts = value.split('-').map(Number);
+
+        if (parts.length !== 3 || parts.some(Number.isNaN)) {
+            return null;
+        }
+
+        const date = new Date(
+            parts[0],
+            parts[1] - 1,
+            parts[2]
+        );
+
+        if (formatDate(date) !== value) {
+            return null;
+        }
+
+        return date;
+    }
+
+
+    function isBooked(dateString) {
+
+        return unavailableRanges.some(function (range) {
+
+            return (
+                dateString >= range.pickup_date &&
+                dateString < range.return_date
+            );
+
+        });
+
+    }
+
+
+    function overlapsBooking(start, end) {
+
+        return unavailableRanges.some(function (range) {
+
+            return (
+                start < range.return_date &&
+                end > range.pickup_date
+            );
+
+        });
+
+    }
+
+
+    // --------------------------------------------------
+    // FETCH AVAILABILITY
+    // --------------------------------------------------
+
+    async function loadAvailability() {
+
+        calendar.innerHTML = `
+            <div class="text-center text-muted py-4">
+                Loading availability...
+            </div>
+        `;
+
+        try {
+
+            const response = await fetch(availabilityUrl, {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Could not retrieve availability.');
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message || 'Availability unavailable.');
+            }
+
+            if (Number(data.car_id) !== carId) {
+                throw new Error('Invalid availability response.');
+            }
+
+            unavailableRanges = data.unavailable_dates || [];
+
+            availabilityLoaded = true;
+
+            renderCalendar();
+
+            validateBooking();
+
+        } catch (error) {
+
+            availabilityLoaded = false;
+
+            calendar.innerHTML = `
+                <div class="alert alert-danger mb-0">
+                    ${escapeHtml(error.message)}
+                    <button type="button"
+                            class="btn btn-sm btn-outline-danger ms-2"
+                            id="retryAvailability">
+                        Retry
+                    </button>
+                </div>
+            `;
+
+            const retryButton = document.getElementById('retryAvailability');
+
+            retryButton.addEventListener('click', loadAvailability);
+
+        }
+
+    }
+
+
+    // --------------------------------------------------
+    // SAFE TEXT DISPLAY
+    // --------------------------------------------------
+
+    function escapeHtml(value) {
+
+        return String(value).replace(/[&<>"']/g, function (character) {
+
+            return {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            }[character];
+
+        });
+
+    }
+
+
+    // --------------------------------------------------
+    // RENDER CALENDAR
+    // --------------------------------------------------
+
+    function renderCalendar() {
+
+        const year = currentMonth.getFullYear();
+        const month = currentMonth.getMonth();
+
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+
+        calendarTitle.textContent = currentMonth.toLocaleDateString(
+            'en-KE',
+            {
+                month: 'long',
+                year: 'numeric'
+            }
+        );
+
+        const headings = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        let html = '<div class="calendar-grid">';
+
+        headings.forEach(function (day) {
+
+            html += `
+                <div class="calendar-heading">
+                    ${day}
+                </div>
+            `;
+
+        });
+
+
+        // Empty spaces before the first day
+        for (let i = 0; i < firstDay.getDay(); i++) {
+
+            html += '<div class="calendar-empty"></div>';
+
+        }
+
+
+        for (let day = 1; day <= lastDay.getDate(); day++) {
+
+            const date = new Date(year, month, day);
+            const dateString = formatDate(date);
+
+            const booked = isBooked(dateString);
+            const past = dateString < todayString;
+
+            const selected =
+                dateString === pickupInput.value ||
+                dateString === returnInput.value;
+
+            const isToday = dateString === todayString;
+
+            let classes = 'calendar-day';
+
+            if (booked) {
+                classes += ' booked';
+            }
+
+            if (selected) {
+                classes += ' selected';
+            }
+
+            if (isToday) {
+                classes += ' today';
+            }
+
+            const disabled = booked || past;
+
+            html += `
+                <button
+                    type="button"
+                    class="${classes}"
+                    data-date="${dateString}"
+                    ${disabled ? 'disabled' : ''}
+                    title="${booked ? 'Reserved' : (past ? 'Past date' : 'Available')}"
+                >
+                    ${day}
+                </button>
+            `;
+
+        }
+
+        html += '</div>';
+
+        calendar.innerHTML = html;
+
+
+        calendar.querySelectorAll('[data-date]').forEach(function (button) {
+
+            button.addEventListener('click', function () {
+
+                selectCalendarDate(this.dataset.date);
+
+            });
+
+        });
+
+    }
+
+
+    // --------------------------------------------------
+    // SELECT CALENDAR DATE
+    // --------------------------------------------------
+
+    function selectCalendarDate(dateString) {
+
+        if (isBooked(dateString)) {
+            return;
+        }
+
+        const selectedDate = parseDate(dateString);
+
+        if (!selectedDate || selectedDate < today) {
+            return;
+        }
+
+        if (!pickupInput.value || returnInput.value) {
+
+            pickupInput.value = dateString;
+            returnInput.value = '';
+
+            calendarMessage.textContent =
+                'Pickup date selected. Now select your return date.';
+
+        } else {
+
+            if (dateString <= pickupInput.value) {
+
+                pickupInput.value = dateString;
+                returnInput.value = '';
+
+                calendarMessage.textContent =
+                    'Pickup date updated. Select a later return date.';
+
+            } else {
+
+                returnInput.value = dateString;
+
+                calendarMessage.textContent =
+                    'Your rental dates have been selected.';
+
+            }
+
+        }
+
+        renderCalendar();
+        validateBooking();
+
+    }
+
+
+    // --------------------------------------------------
+    // BOOKING VALIDATION
+    // --------------------------------------------------
+
+    function validateBooking() {
+
+        bookingError.classList.add('d-none');
+
+        submitButton.disabled = true;
+
+        const pickup = pickupInput.value;
+        const returnDate = returnInput.value;
+
+        durationDisplay.textContent = '0 days';
+        totalPriceDisplay.textContent = '0.00';
+
+        if (!availabilityLoaded) {
+            return false;
+        }
+
+        if (!pickup || !returnDate) {
+            return false;
+        }
+
+        if (pickup < todayString) {
+
+            showError('Pickup date cannot be in the past.');
+
+            return false;
+
+        }
+
+        if (returnDate <= pickup) {
+
+            showError('Return date must be after pickup date.');
+
+            return false;
+
+        }
+
+        if (overlapsBooking(pickup, returnDate)) {
+
+            showError(
+                'The selected dates overlap an existing reservation.'
+            );
+
+            return false;
+
+        }
+
+        const start = parseDate(pickup);
+        const end = parseDate(returnDate);
+
+        const duration = Math.round(
+            (end - start) / (1000 * 60 * 60 * 24)
+        );
+
+        const total = duration * pricePerDay;
+
+        durationDisplay.textContent =
+            `${duration} day${duration === 1 ? '' : 's'}`;
+
+        totalPriceDisplay.textContent =
+            total.toLocaleString('en-KE', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+        submitButton.disabled = false;
+
+        return true;
+
+    }
+
+
+    function showError(message) {
+
+        bookingError.textContent = message;
+
+        bookingError.classList.remove('d-none');
+
+    }
+
+
+    // --------------------------------------------------
+    // DATE INPUT EVENTS
+    // --------------------------------------------------
+
+    pickupInput.min = todayString;
+    returnInput.min = todayString;
+
+    pickupInput.addEventListener('change', function () {
+
+        if (returnInput.value && returnInput.value <= pickupInput.value) {
+            returnInput.value = '';
+        }
+
+        renderCalendar();
+        validateBooking();
+
+    });
+
+
+    returnInput.addEventListener('change', function () {
+
+        renderCalendar();
+        validateBooking();
+
+    });
+
+
+    // --------------------------------------------------
+    // MONTH NAVIGATION
+    // --------------------------------------------------
+
+    document.getElementById('previousMonth').addEventListener(
+        'click',
+        function () {
+
+            const previous = new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() - 1,
+                1
+            );
+
+            if (
+                previous.getFullYear() > today.getFullYear() ||
+                (
+                    previous.getFullYear() === today.getFullYear() &&
+                    previous.getMonth() >= today.getMonth()
+                )
+            ) {
+
+                currentMonth = previous;
+                renderCalendar();
+
+            }
+
+        }
+    );
+
+
+    document.getElementById('nextMonth').addEventListener(
+        'click',
+        function () {
+
+            currentMonth = new Date(
+                currentMonth.getFullYear(),
+                currentMonth.getMonth() + 1,
+                1
+            );
+
+            renderCalendar();
+
+        }
+    );
+
+
+    // --------------------------------------------------
+    // FINAL FORM VALIDATION
+    // --------------------------------------------------
+
+   
+    // --------------------------------------------------
+    // FINAL FORM VALIDATION
+    // --------------------------------------------------
+
+    let submitting = false;
+
+    bookingForm.addEventListener('submit', async function (event) {
+
+        event.preventDefault();
+
+        if (submitting) {
+            return;
+        }
+
+        if (!availabilityLoaded) {
+            showError('Availability has not loaded. Please refresh and try again.');
+            return;
+        }
+
+        if (!validateBooking()) {
+            return;
+        }
+
+        submitting = true;
+
+        submitButton.disabled = true;
+        submitButton.textContent = 'Checking availability...';
+
+        try {
+
+            const response = await fetch(availabilityUrl, {
+                method: 'GET',
+                headers: {
+                    'Accept': 'application/json'
+                },
+                cache: 'no-store'
+            });
+
+            if (!response.ok) {
+                throw new Error('Availability server returned an error.');
+            }
+
+            const data = await response.json();
+
+            if (!data.success) {
+                throw new Error(data.message || 'Availability check failed.');
+            }
+
+            unavailableRanges = data.unavailable_dates || [];
+
+            availabilityLoaded = true;
+
+            if (!validateBooking()) {
+
+                renderCalendar();
+
+                showError(
+                    'These dates are no longer available. Please select different dates.'
+                );
+
+                return;
+            }
+
+            // Submit the original form, including its CSRF token.
+            HTMLFormElement.prototype.submit.call(bookingForm);
+
+        } catch (error) {
+
+            console.error('Booking verification error:', error);
+
+            showError(
+                'Could not verify availability. Please try again.'
+            );
+
+        } finally {
+
+            if (!submitting || bookingError.classList.contains('d-none')) {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Confirm Booking';
+            }
+
+            submitting = false;
+
+        }
+
+    });
+
+    // INITIAL LOAD
+    loadAvailability();
+
+});
+</script>
+
+=======
+            <div class="card-body">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            {% if car.image %}
+                                <img src="{{ url_for('static', filename='uploads/' + car.image) }}" class="img-fluid rounded" alt="{{ car.name }}">
+                            {% else %}
+                                <img src="https://via.placeholder.com/600x400?text={{ car.name }}" class="img-fluid rounded" alt="{{ car.name }}">
+                            {% endif %}
+                        </div>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item"><strong>Price:</strong> KES {{ "{:,.2f}".format(car.price_per_day) }}/day</li>
+                            <li class="list-group-item"><strong>Transmission:</strong> {{ car.transmission }}</li>
+                            <li class="list-group-item"><strong>Fuel Type:</strong> {{ car.fuel_type }}</li>
+                            <li class="list-group-item"><strong>Seats:</strong> {{ car.seats }}</li>
+                            <li class="list-group-item"><strong>Availability:</strong>
+                                <span class="badge {% if car.availability %}bg-success{% else %}bg-danger{% endif %}">
+                                    {% if car.availability %}Available{% else %}Unavailable{% endif %}
+                                </span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 class="mb-3">Reservation Details</h4>
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+                            <div class="mb-3">
+                                {{ form.pickup_date.label(class="form-label") }}
+                                {{ form.pickup_date(class="form-control") }}
+                                {% for error in form.pickup_date.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="mb-3">
+                                {{ form.return_date.label(class="form-label") }}
+                                {{ form.return_date(class="form-control") }}
+                                {% for error in form.return_date.errors %}
+                                    <div class="text-danger small">{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                            <div class="mb-4">
+                                <div class="alert alert-info">
+                                    Book your car for a minimum of 1 day. Your total will be calculated after choosing dates.
+                                </div>
+                            </div>
+                            <div class="d-grid">
+                                {{ form.submit(class="btn btn-primary btn-lg") }}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+>>>>>>> origin/master
+{% endblock %}

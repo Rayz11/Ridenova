@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center my-5">
+    <div class="col-lg-10">
+        <div class="card overflow-hidden shadow-sm">
+            <div class="row g-0">
+                <div class="col-md-6">
+                    {% if car.image_url %}
+                        <img src="{{ car.image_url }}" class="img-fluid h-100 w-100 object-fit-cover" alt="{{ car.name }}">
+                    {% else %}
+                        <img src="https://via.placeholder.com/800x600?text={{ car.name }}" class="img-fluid h-100 w-100 object-fit-cover" alt="{{ car.name }}">
+                    {% endif %}
+                </div>
+                <div class="col-md-6">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            {% if car.brand_logo_url %}
+                            <img src="{{ car.brand_logo_url }}" alt="{{ car.brand }} logo" style="width: 80px; height: 80px; object-fit: contain; border-radius: 12px; background: #fff; padding: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                            {% endif %}
+                            <div>
+                                <h1 class="card-title display-6 mb-1">{{ car.name }}</h1>
+                                <p class="text-muted mb-0">{{ car.brand }} {{ car.model }} · {{ car.year }}</p>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <span class="badge bg-primary me-2">KES {{ "{:,.2f}".format(car.price_per_day) }}/day</span>
+                            <span class="badge {% if car.availability %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if car.availability %}Available{% else %}Unavailable{% endif %}
+                            </span>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <div class="border rounded p-3 bg-light">
+                                    <strong>Transmission</strong>
+                                    <p class="mb-0">{{ car.transmission }}</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-3 bg-light">
+                                    <strong>Fuel Type</strong>
+                                    <p class="mb-0">{{ car.fuel_type }}</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-3 bg-light">
+                                    <strong>Seats</strong>
+                                    <p class="mb-0">{{ car.seats }}</p>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border rounded p-3 bg-light">
+                                    <strong>Available Since</strong>
+                                    <p class="mb-0">{{ car.created_at.strftime('%b %d, %Y') }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="mb-4">{{ car.description or 'A comfortable, reliable car perfect for everything from city travel to weekend getaways.' }}</p>
+                        
+                        <!-- Average Rating -->
+                        {% if avg_rating > 0 %}
+                        <div class="mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="me-2">
+                                    {% for i in range(1, 6) %}
+                                        {% if i <= avg_rating %}
+                                            <i class="fas fa-star text-warning"></i>
+                                        {% elif i - 0.5 <= avg_rating %}
+                                            <i class="fas fa-star-half-alt text-warning"></i>
+                                        {% else %}
+                                            <i class="far fa-star text-warning"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <span class="text-muted">({{ "%.1f"|format(avg_rating) }} from {{ reviews|length }} reviews)</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="d-flex gap-3">
+                            {% if car.availability %}
+                                <a href="{{ url_for('booking.book_car', car_id=car.id) }}" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-calendar-check me-2"></i>Book Now
+                                </a>
+                            {% else %}
+                                <button class="btn btn-secondary btn-lg" disabled>Currently Unavailable</button>
+                            {% endif %}
+                            <a href="{{ url_for('car.list_cars') }}" class="btn btn-outline-secondary btn-lg">Back to Inventory</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="row justify-content-center my-5">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h4 class="mb-0">Customer Reviews</h4>
+            </div>
+            <div class="card-body">
+                {% if reviews %}
+                    {% for review in reviews %}
+                    <div class="border-bottom pb-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="d-flex align-items-center mb-2">
+                                    <strong class="me-3">{{ review.user.fullname }}</strong>
+                                    <div>
+                                        {% for i in range(1, 6) %}
+                                            {% if i <= review.rating %}
+                                                <i class="fas fa-star text-warning"></i>
+                                            {% else %}
+                                                <i class="far fa-star text-warning"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% if review.comment %}
+                                <p class="mb-1">{{ review.comment }}</p>
+                                {% endif %}
+                                <small class="text-muted">{{ review.created_at.strftime('%B %d, %Y') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-comments fa-2x mb-3"></i>
+                        <p>No reviews yet. Be the first to review this car after booking!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

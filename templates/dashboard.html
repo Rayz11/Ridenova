@@ -1,0 +1,424 @@
+
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2 class="mb-4">My Dashboard</h2>
+
+<!-- Dashboard Summary -->
+<div class="row mb-4">
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">Total Bookings</h5>
+                <h2 class="text-primary">{{ bookings|length }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">Pending Bookings</h5>
+                <h2 class="text-warning">
+                    {{ bookings|selectattr('status', 'equalto', 'pending')|list|length }}
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">Completed Bookings</h5>
+                <h2 class="text-success">
+                    {{ bookings|selectattr('status', 'equalto', 'completed')|list|length }}
+                </h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <h5 class="card-title">Total Paid</h5>
+                <h2 class="text-info">
+                    KES {{ "{:,.2f}".format(
+                        bookings
+                        |selectattr('payment_status', 'equalto', 'paid')
+                        |sum(attribute='total_price')
+                    ) }}
+                </h2>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- Quick Links -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <a href="{{ url_for('booking.profile') }}"
+                           class="btn btn-outline-primary btn-lg w-100 mb-2">
+
+                            <i class="fas fa-user me-2"></i>
+                            My Profile
+
+                        </a>
+                    </div>
+
+                    <div class="col-md-6">
+                        <a href="{{ url_for('booking.payment_history') }}"
+                           class="btn btn-outline-success btn-lg w-100 mb-2">
+
+                            <i class="fas fa-credit-card me-2"></i>
+                            Payment History
+
+                        </a>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Booking History -->
+<h3 class="mb-3">My Bookings</h3>
+
+{% if bookings %}
+
+<div class="table-responsive">
+
+    <table class="table table-striped table-hover align-middle">
+
+        <thead class="table-dark">
+            <tr>
+                <th>Booking Ref.</th>
+                <th>Vehicle</th>
+                <th>Pickup Date</th>
+                <th>Return Date</th>
+                <th>Total Price</th>
+                <th>Booking Status</th>
+                <th>Payment Details</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            {% for booking in bookings %}
+
+            <tr>
+
+                <!-- Booking Reference -->
+                <td>
+                    <strong>#{{ booking.id }}</strong>
+                </td>
+
+
+                <!-- Vehicle -->
+                <td>
+                    {% if booking.car %}
+
+                        <strong>{{ booking.car.name }}</strong>
+
+                        <br>
+
+                        <small class="text-muted">
+                            {{ booking.car.brand }} {{ booking.car.model }}
+                        </small>
+
+                    {% else %}
+
+                        <span class="text-muted">
+                            Vehicle information unavailable
+                        </span>
+
+                    {% endif %}
+                </td>
+
+
+                <!-- Dates -->
+                <td>
+                    {{ booking.pickup_date.strftime('%d %b %Y') }}
+                </td>
+
+                <td>
+                    {{ booking.return_date.strftime('%d %b %Y') }}
+                </td>
+
+
+                <!-- Total Price -->
+                <td>
+                    <strong>
+                        KES {{ "{:,.2f}".format(booking.total_price) }}
+                    </strong>
+                </td>
+
+
+                <!-- Booking Status -->
+                <td>
+
+                    <span class="badge
+                        {% if booking.status == 'pending' %}
+                            bg-warning text-dark
+                        {% elif booking.status == 'approved' %}
+                            bg-success
+                        {% elif booking.status == 'cancelled' %}
+                            bg-danger
+                        {% elif booking.status == 'completed' %}
+                            bg-info text-dark
+                        {% else %}
+                            bg-secondary
+                        {% endif %}">
+
+                        {{ booking.status.title() }}
+
+                    </span>
+
+                </td>
+
+
+                <!-- Payment Details -->
+                <td>
+
+                    <span class="badge
+                        {% if booking.payment_status == 'paid' %}
+                            bg-success
+                        {% elif booking.payment_status == 'failed' %}
+                            bg-danger
+                        {% elif booking.payment_status == 'refunded' %}
+                            bg-warning text-dark
+                        {% else %}
+                            bg-secondary
+                        {% endif %}">
+
+                        {{ booking.payment_status.title() }}
+
+                    </span>
+
+                    <br>
+
+                    <small class="text-muted">
+
+                        Method:
+
+                        {% if booking.payment_method %}
+                            {{ booking.payment_method.upper() }}
+                        {% else %}
+                            Not selected
+                        {% endif %}
+
+                    </small>
+
+                    {% if booking.payment_receipt %}
+
+                        <br>
+
+                        <small class="text-muted">
+                            Receipt: {{ booking.payment_receipt }}
+                        </small>
+
+                    {% elif booking.payment_id %}
+
+                        <br>
+
+                        <small class="text-muted">
+
+                            {% if booking.payment_method == 'mpesa'
+                                  and booking.payment_status == 'pending' %}
+                                Checkout Ref:
+                            {% else %}
+                                Payment Ref:
+                            {% endif %}
+
+                            {{ booking.payment_id }}
+
+                        </small>
+
+                    {% endif %}
+
+                </td>
+
+
+                <!-- Actions -->
+                <td>
+
+                    <div class="d-flex flex-column gap-2">
+
+                        <!-- Download Receipt -->
+                        {% if booking.payment_status == 'paid' %}
+
+                            <a href="{{ url_for(
+                                'payment.download_receipt',
+                                booking_id=booking.id
+                            ) }}"
+                               class="btn btn-sm btn-outline-success">
+
+                                <i class="fas fa-file-pdf me-1"></i>
+                                Download Receipt
+
+                            </a>
+
+                        {% endif %}
+
+
+                        {% if booking.status == 'pending'
+                              and booking.payment_status != 'paid' %}
+
+                            <!-- Pay Now -->
+                            <a href="{{ url_for(
+                                'payment.select_payment_method',
+                                booking_id=booking.id
+                            ) }}"
+                               class="btn btn-sm btn-primary">
+
+                                <i class="fas fa-credit-card me-1"></i>
+                                Pay Now
+
+                            </a>
+
+
+                            <!-- Cancel Booking: POST -->
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'booking.cancel_booking',
+                                      booking_id=booking.id
+                                  ) }}"
+                                  onsubmit="return confirm(
+                                      'Are you sure you want to cancel booking #{{ booking.id }}?'
+                                  );">
+
+                                {% if csrf_token is defined %}
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+                                {% endif %}
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger w-100">
+
+                                    <i class="fas fa-times me-1"></i>
+                                    Cancel
+
+                                </button>
+
+                            </form>
+
+
+                        {% elif booking.status == 'completed'
+                                and not booking.review %}
+
+                            <a href="{{ url_for(
+                                'booking.add_review',
+                                booking_id=booking.id
+                            ) }}"
+                               class="btn btn-sm btn-success">
+
+                                <i class="fas fa-star me-1"></i>
+                                Review
+
+                            </a>
+
+
+                        {% elif booking.status == 'completed'
+                                and booking.review %}
+
+                            <span class="badge bg-secondary">
+                                <i class="fas fa-check me-1"></i>
+                                Reviewed
+                            </span>
+
+
+                        {% elif booking.status == 'approved' %}
+
+                            <span class="badge bg-success">
+                                <i class="fas fa-check-circle me-1"></i>
+                                Approved
+                            </span>
+
+
+                        {% elif booking.status == 'cancelled' %}
+
+                            <span class="text-danger">
+                                <i class="fas fa-ban me-1"></i>
+                                Cancelled
+                            </span>
+
+
+                        {% elif booking.payment_status == 'paid' %}
+
+                            <span class="badge bg-success">
+                                Payment Complete
+                            </span>
+
+
+                        {% else %}
+
+                            <span class="text-muted">-</span>
+
+                        {% endif %}
+
+                    </div>
+
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+
+<!-- Booking Information -->
+<div class="alert alert-info mt-3">
+
+    <i class="fas fa-info-circle me-2"></i>
+
+    <strong>Booking information:</strong>
+
+    Your booking reference is the number displayed in the first column.
+    Keep it available when contacting RideNova support about a booking.
+
+</div>
+
+
+{% else %}
+
+<div class="alert alert-info">
+
+    <h4>No bookings yet.</h4>
+
+    <p>
+        You have not made any bookings.
+        Browse available vehicles to make your first reservation.
+    </p>
+
+    <a href="{{ url_for('car.list_cars') }}"
+       class="btn btn-primary">
+
+        <i class="fas fa-car me-2"></i>
+        Browse Available Cars
+
+    </a>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
