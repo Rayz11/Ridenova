@@ -43,6 +43,7 @@ def admin_required(f):
     @wraps(f)
     @login_required
     def decorated_function(*args, **kwargs):
+
         if current_user.role != 'admin':
             flash(
                 'Access denied. Admin privileges required.',
@@ -60,6 +61,7 @@ def admin_required(f):
 # --------------------------------------------------
 
 class CarForm(FlaskForm):
+
     name = StringField(
         'Car Name',
         validators=[DataRequired()]
@@ -77,12 +79,18 @@ class CarForm(FlaskForm):
 
     year = IntegerField(
         'Year',
-        validators=[DataRequired(), NumberRange(min=2000, max=2026)]
+        validators=[
+            DataRequired(),
+            NumberRange(min=2000, max=2026)
+        ]
     )
 
     price_per_day = FloatField(
         'Price per Day ($)',
-        validators=[DataRequired(), NumberRange(min=0)]
+        validators=[
+            DataRequired(),
+            NumberRange(min=0)
+        ]
     )
 
     transmission = SelectField(
@@ -106,7 +114,10 @@ class CarForm(FlaskForm):
 
     seats = IntegerField(
         'Seats',
-        validators=[DataRequired(), NumberRange(min=1, max=10)]
+        validators=[
+            DataRequired(),
+            NumberRange(min=1, max=10)
+        ]
     )
 
     image = FileField(
@@ -142,10 +153,16 @@ class CarForm(FlaskForm):
 # BOOKING NOTIFICATION HELPER
 # --------------------------------------------------
 
-def notify_customer_booking_status(booking, title, message, email_subject):
+def notify_customer_booking_status(
+    booking,
+    title,
+    message,
+    email_subject
+):
     """Create an in-app notification and attempt an email."""
 
     try:
+
         create_notification(
             user=booking.user,
             title=title,
@@ -161,8 +178,9 @@ def notify_customer_booking_status(booking, title, message, email_subject):
                 "Thank you for choosing RideNova."
             )
         )
+
     except Exception:
-        # A notification problem must not undo the booking action.
+
         current_app.logger.exception(
             "Could not notify customer about booking %s",
             booking.id
@@ -176,6 +194,7 @@ def notify_customer_booking_status(booking, title, message, email_subject):
 @admin_bp.route('/')
 @admin_required
 def admin_dashboard():
+
     total_cars = Car.query.count()
     total_users = User.query.count()
     total_bookings = Booking.query.count()
@@ -184,9 +203,22 @@ def admin_dashboard():
         status='pending'
     ).count()
 
+    pending_payments = Booking.query.filter_by(
+        payment_status='pending'
+    ).count()
+
+    awaiting_approval = Booking.query.filter_by(
+        status='pending',
+        payment_status='paid'
+    ).count()
+
     revenue = (
-        db.session.query(db.func.sum(Booking.total_price))
-        .filter(Booking.status == 'completed')
+        db.session.query(
+            db.func.sum(Booking.total_price)
+        )
+        .filter(
+            Booking.payment_status == 'paid'
+        )
         .scalar() or 0
     )
 
@@ -210,6 +242,8 @@ def admin_dashboard():
         total_users=total_users,
         total_bookings=total_bookings,
         pending_bookings=pending_bookings,
+        pending_payments=pending_payments,
+        awaiting_approval=awaiting_approval,
         revenue=revenue,
         recent_bookings=recent_bookings,
         recent_users=recent_users
@@ -223,7 +257,12 @@ def admin_dashboard():
 @admin_bp.route('/cars')
 @admin_required
 def manage_cars():
-    cars = Car.query.order_by(Car.created_at.desc()).all()
+
+    cars = (
+        Car.query
+        .order_by(Car.created_at.desc())
+        .all()
+    )
 
     return render_template(
         'admin/cars.html',
@@ -234,13 +273,16 @@ def manage_cars():
 @admin_bp.route('/cars/add', methods=['GET', 'POST'])
 @admin_required
 def add_car():
+
     form = CarForm()
 
     if form.validate_on_submit():
+
         image_url = None
         brand_logo_url = None
 
         if form.image.data:
+
             image_file = form.image.data
             filename = secure_filename(image_file.filename)
 
@@ -250,14 +292,19 @@ def add_car():
             )
 
             image_file.save(filepath)
+
             image_url = f'/static/uploads/{filename}'
 
         elif form.image_url.data:
+
             image_url = form.image_url.data
 
         if form.brand_logo.data:
+
             logo_file = form.brand_logo.data
-            logo_filename = secure_filename(logo_file.filename)
+            logo_filename = secure_filename(
+                logo_file.filename
+            )
 
             logo_filepath = os.path.join(
                 current_app.config['UPLOAD_FOLDER'],
@@ -265,9 +312,13 @@ def add_car():
             )
 
             logo_file.save(logo_filepath)
-            brand_logo_url = f'/static/uploads/{logo_filename}'
+
+            brand_logo_url = (
+                f'/static/uploads/{logo_filename}'
+            )
 
         elif form.brand_logo_url.data:
+
             brand_logo_url = form.brand_logo_url.data
 
         car = Car(
@@ -287,9 +338,14 @@ def add_car():
         db.session.add(car)
         db.session.commit()
 
-        flash('Car added successfully!', 'success')
+        flash(
+            'Car added successfully!',
+            'success'
+        )
 
-        return redirect(url_for('admin.manage_cars'))
+        return redirect(
+            url_for('admin.manage_cars')
+        )
 
     return render_template(
         'admin/car_form.html',
@@ -301,12 +357,14 @@ def add_car():
 @admin_bp.route('/cars/edit/<int:car_id>', methods=['GET', 'POST'])
 @admin_required
 def edit_car(car_id):
+
     car = Car.query.get_or_404(car_id)
     form = CarForm(obj=car)
 
     if form.validate_on_submit():
 
         if form.image.data:
+
             image_file = form.image.data
             filename = secure_filename(image_file.filename)
 
@@ -316,14 +374,19 @@ def edit_car(car_id):
             )
 
             image_file.save(filepath)
+
             car.image_url = f'/static/uploads/{filename}'
 
         elif form.image_url.data:
+
             car.image_url = form.image_url.data
 
         if form.brand_logo.data:
+
             logo_file = form.brand_logo.data
-            logo_filename = secure_filename(logo_file.filename)
+            logo_filename = secure_filename(
+                logo_file.filename
+            )
 
             logo_filepath = os.path.join(
                 current_app.config['UPLOAD_FOLDER'],
@@ -331,9 +394,13 @@ def edit_car(car_id):
             )
 
             logo_file.save(logo_filepath)
-            car.brand_logo_url = f'/static/uploads/{logo_filename}'
+
+            car.brand_logo_url = (
+                f'/static/uploads/{logo_filename}'
+            )
 
         elif form.brand_logo_url.data:
+
             car.brand_logo_url = form.brand_logo_url.data
 
         car.name = form.name.data
@@ -348,9 +415,14 @@ def edit_car(car_id):
 
         db.session.commit()
 
-        flash('Car updated successfully!', 'success')
+        flash(
+            'Car updated successfully!',
+            'success'
+        )
 
-        return redirect(url_for('admin.manage_cars'))
+        return redirect(
+            url_for('admin.manage_cars')
+        )
 
     reviews = (
         Review.query
@@ -371,14 +443,20 @@ def edit_car(car_id):
 @admin_bp.route('/cars/delete/<int:car_id>')
 @admin_required
 def delete_car(car_id):
+
     car = Car.query.get_or_404(car_id)
 
     db.session.delete(car)
     db.session.commit()
 
-    flash('Car deleted successfully!', 'success')
+    flash(
+        'Car deleted successfully!',
+        'success'
+    )
 
-    return redirect(url_for('admin.manage_cars'))
+    return redirect(
+        url_for('admin.manage_cars')
+    )
 
 
 # --------------------------------------------------
@@ -388,7 +466,12 @@ def delete_car(car_id):
 @admin_bp.route('/users')
 @admin_required
 def manage_users():
-    users = User.query.order_by(User.created_at.desc()).all()
+
+    users = (
+        User.query
+        .order_by(User.created_at.desc())
+        .all()
+    )
 
     return render_template(
         'admin/users.html',
@@ -403,6 +486,7 @@ def manage_users():
 @admin_bp.route('/bookings')
 @admin_required
 def manage_bookings():
+
     bookings = (
         Booking.query
         .order_by(Booking.created_at.desc())
@@ -415,70 +499,217 @@ def manage_bookings():
     )
 
 
-@admin_bp.route('/bookings/approve/<int:booking_id>')
+# --------------------------------------------------
+# APPROVE BOOKING
+# --------------------------------------------------
+
+@admin_bp.route(
+    '/bookings/approve/<int:booking_id>',
+    methods=['POST']
+)
 @admin_required
 def approve_booking(booking_id):
+
     booking = Booking.query.get_or_404(booking_id)
 
-    booking.status = 'approved'
-    db.session.commit()
+    if booking.status != 'pending':
 
-    notify_customer_booking_status(
-        booking=booking,
-        title='Booking Approved',
-        message=(
-            f'Your booking for {booking.car.name} '
-            f'has been approved.'
-        ),
-        email_subject='RideNova - Booking Approved'
+        flash(
+            'Only pending bookings can be approved.',
+            'warning'
+        )
+
+        return redirect(
+            url_for('admin.manage_bookings')
+        )
+
+    if booking.payment_status != 'paid':
+
+        flash(
+            'This booking cannot be approved because '
+            'payment has not been verified.',
+            'danger'
+        )
+
+        return redirect(
+            url_for('admin.manage_bookings')
+        )
+
+    try:
+
+        booking.status = 'approved'
+
+        db.session.commit()
+
+        notify_customer_booking_status(
+            booking=booking,
+            title='Booking Approved',
+            message=(
+                f'Your booking for {booking.car.name} '
+                f'has been approved.'
+            ),
+            email_subject='RideNova - Booking Approved'
+        )
+
+        flash(
+            'Booking approved successfully!',
+            'success'
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Could not approve booking %s',
+            booking.id
+        )
+
+        flash(
+            'An error occurred while approving the booking.',
+            'danger'
+        )
+
+    return redirect(
+        url_for('admin.manage_bookings')
     )
 
-    flash('Booking approved!', 'success')
 
-    return redirect(url_for('admin.manage_bookings'))
+# --------------------------------------------------
+# COMPLETE BOOKING
+# --------------------------------------------------
 
-
-@admin_bp.route('/bookings/complete/<int:booking_id>')
+@admin_bp.route(
+    '/bookings/complete/<int:booking_id>',
+    methods=['POST']
+)
 @admin_required
 def complete_booking(booking_id):
+
     booking = Booking.query.get_or_404(booking_id)
 
-    booking.status = 'completed'
-    db.session.commit()
+    if booking.status != 'approved':
 
-    notify_customer_booking_status(
-        booking=booking,
-        title='Booking Completed',
-        message=(
-            f'Your booking for {booking.car.name} '
-            f'has been marked as completed.'
-        ),
-        email_subject='RideNova - Booking Completed'
+        flash(
+            'Only approved bookings can be completed.',
+            'warning'
+        )
+
+        return redirect(
+            url_for('admin.manage_bookings')
+        )
+
+    if booking.payment_status != 'paid':
+
+        flash(
+            'This booking cannot be completed because '
+            'payment has not been verified.',
+            'danger'
+        )
+
+        return redirect(
+            url_for('admin.manage_bookings')
+        )
+
+    try:
+
+        booking.status = 'completed'
+
+        db.session.commit()
+
+        notify_customer_booking_status(
+            booking=booking,
+            title='Booking Completed',
+            message=(
+                f'Your booking for {booking.car.name} '
+                f'has been marked as completed.'
+            ),
+            email_subject='RideNova - Booking Completed'
+        )
+
+        flash(
+            'Booking marked as completed!',
+            'success'
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Could not complete booking %s',
+            booking.id
+        )
+
+        flash(
+            'An error occurred while completing the booking.',
+            'danger'
+        )
+
+    return redirect(
+        url_for('admin.manage_bookings')
     )
 
-    flash('Booking marked as completed!', 'success')
 
-    return redirect(url_for('admin.manage_bookings'))
+# --------------------------------------------------
+# CANCEL BOOKING
+# --------------------------------------------------
 
-
-@admin_bp.route('/bookings/cancel/<int:booking_id>')
+@admin_bp.route(
+    '/bookings/cancel/<int:booking_id>',
+    methods=['POST']
+)
 @admin_required
 def cancel_admin_booking(booking_id):
+
     booking = Booking.query.get_or_404(booking_id)
 
-    booking.status = 'cancelled'
-    db.session.commit()
+    if booking.status in ['cancelled', 'completed']:
 
-    notify_customer_booking_status(
-        booking=booking,
-        title='Booking Cancelled',
-        message=(
-            f'Your booking for {booking.car.name} '
-            f'has been cancelled by the administrator.'
-        ),
-        email_subject='RideNova - Booking Cancelled'
+        flash(
+            'This booking cannot be cancelled.',
+            'warning'
+        )
+
+        return redirect(
+            url_for('admin.manage_bookings')
+        )
+
+    try:
+
+        booking.status = 'cancelled'
+
+        db.session.commit()
+
+        notify_customer_booking_status(
+            booking=booking,
+            title='Booking Cancelled',
+            message=(
+                f'Your booking for {booking.car.name} '
+                f'has been cancelled by the administrator.'
+            ),
+            email_subject='RideNova - Booking Cancelled'
+        )
+
+        flash(
+            'Booking cancelled successfully!',
+            'warning'
+        )
+
+    except Exception:
+
+        db.session.rollback()
+
+        current_app.logger.exception(
+            'Could not cancel booking %s',
+            booking.id
+        )
+
+        flash(
+            'An error occurred while cancelling the booking.',
+            'danger'
+        )
+
+    return redirect(
+        url_for('admin.manage_bookings')
     )
-
-    flash('Booking cancelled!', 'warning')
-
-    return redirect(url_for('admin.manage_bookings'))

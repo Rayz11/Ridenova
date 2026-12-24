@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from extensions import db, login_manager, mail
+from extensions import db, login_manager, mail, csrf
 
 app = Flask(__name__)
 app.config.from_object('config.Config')
@@ -21,6 +21,7 @@ os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 db.init_app(app)
 login_manager.init_app(app)
 mail.init_app(app)
+csrf.init_app(app)
 
 login_manager.login_view = 'auth.login'
 login_manager.login_message_category = 'info'
@@ -199,7 +200,7 @@ def contact():
             db.session.rollback()
 
             flash(
-                'An error occurred while sending your message. '
+                'An error occurred while sending your contact message. '
                 'Please try again later.',
                 'danger'
             )

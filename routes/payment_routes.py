@@ -15,7 +15,7 @@ from flask import (
 )
 from flask_login import login_required, current_user
 
-from extensions import db
+from extensions import db, csrf
 from models.booking import Booking
 from routes.mpesa_utils import get_mpesa_client
 
@@ -743,6 +743,7 @@ def process_mpesa_payment(booking):
 # --------------------------------------------------
 
 @payment_bp.route("/webhook/paypal", methods=["POST"])
+@csrf.exempt
 def paypal_webhook():
 
     return jsonify({
@@ -756,6 +757,7 @@ def paypal_webhook():
 # --------------------------------------------------
 
 @payment_bp.route("/webhook/stripe", methods=["POST"])
+@csrf.exempt
 def stripe_webhook():
 
     return jsonify({
@@ -768,6 +770,7 @@ def stripe_webhook():
 # --------------------------------------------------
 
 @payment_bp.route("/webhook/mpesa", methods=["POST"])
+@csrf.exempt
 def mpesa_webhook():
 
     try:
