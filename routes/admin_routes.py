@@ -1,5 +1,7 @@
 
 from functools import wraps
+from datetime import datetime
+from decimal import Decimal
 import os
 
 from flask import (
@@ -86,7 +88,7 @@ class CarForm(FlaskForm):
     )
 
     price_per_day = FloatField(
-        'Price per Day ($)',
+        'Price per Day (KES)',
         validators=[
             DataRequired(),
             NumberRange(min=0)
@@ -188,29 +190,119 @@ def notify_customer_booking_status(
 
 
 # --------------------------------------------------
-# ADMIN DASHBOARD
+# DASHBOARD DATE HELPERS
+# --------------------------------------------------
+
+def get_last_twelve_months():
+    """
+    Return twelve calendar months, including the current month.
+
+    Uses Python date handling rather than database-specific
+    date functions, so it works with MySQL and PostgreSQL.
+    """
+
+    now = datetime.utcnow()
+
+    months = []
+
+    year = now.year
+    month = now.month
+
+    for _ in range(12):
+
+        months.insert(
+            0,
+            {
+                'year': year,
+                'month': month,
+                'label': datetime(year, month, 1).strftime('%b %Y'),
+                'revenue': Decimal('0.00'),
+                'bookings': 0
+            }
+        )
+
+        month -= 1
+
+        if month == 0:
+            month = 12
+            year -= 1
+
+    start_date = datetime(
+        months[0]['year'],
+        months[0]['month'],
+        1
+    )
+
+    return months, start_date, now
+
+
+# --------------------------------------------------
+# ADVANCED ADMIN DASHBOARD
 # --------------------------------------------------
 
 @admin_bp.route('/')
 @admin_required
 def admin_dashboard():
 
+    # ----------------------------------------------
+    # GENERAL STATISTICS
+    # ----------------------------------------------
+
     total_cars = Car.query.count()
-    total_users = User.query.count()
+    available_cars = Car.query.filter_by(
+        availability=True
+    ).count()
+
+    total_users = User.query.filter_by(
+        role='user'
+    ).count()
+
+    total_admins = User.query.filter_by(
+        role='admin'
+    ).count()
+
     total_bookings = Booking.query.count()
 
     pending_bookings = Booking.query.filter_by(
         status='pending'
     ).count()
 
+    approved_bookings = Booking.query.filter_by(
+        status='approved'
+    ).count()
+
+    completed_bookings = Booking.query.filter_by(
+        status='completed'
+    ).count()
+
+    cancelled_bookings = Booking.query.filter_by(
+        status='cancelled'
+    ).count()
+
     pending_payments = Booking.query.filter_by(
         payment_status='pending'
+    ).count()
+
+    paid_payments = Booking.query.filter_by(
+        payment_status='paid'
+    ).count()
+
+    failed_payments = Booking.query.filter_by(
+        payment_status='failed'
+    ).count()
+
+    refunded_payments = Booking.query.filter_by(
+        payment_status='refunded'
     ).count()
 
     awaiting_approval = Booking.query.filter_by(
         status='pending',
         payment_status='paid'
     ).count()
+
+    # ----------------------------------------------
+    # REVENUE
+    # ----------------------------------------------
 
     revenue = (
         db.session.query(
@@ -219,13 +311,165 @@ def admin_dashboard():
         .filter(
             Booking.payment_status == 'paid'
         )
-        .scalar() or 0
+        .scalar() or Decimal('0.00')
     )
+
+    refunded_value = (
+        db.session.query(
+            db.func.sum(Booking.total_price)
+        )
+        .filter(
+            Booking.payment_status == 'refunded'
+        )
+        .scalar() or Decimal('0.00')
+    )
+
+    # ----------------------------------------------
+    # MONTHLY REVENUE AND BOOKING TRENDS
+    # ----------------------------------------------
+
+    months, start_date, now = get_last_twelve_months()
+
+    monthly_booking_records = (
+        Booking.query
+        .filter(
+            Booking.created_at >= start_date,
+            Booking.created_at <= now
+        )
+        .all()
+    )
+
+    month_lookup = {
+        (item['year'], item['month']): item
+        for item in months
+    }
+
+    for booking in monthly_booking_records:
+
+        if booking.created_at is None:
+            continue
+
+        key = (
+            booking.created_at.year,
+            booking.created_at.month
+        )
+
+        month_data = month_lookup.get(key)
+
+        if month_data is None:
+            continue
+
+        month_data['bookings'] += 1
+
+        if booking.payment_status == 'paid':
+
+            month_data['revenue'] += (
+                Decimal(str(booking.total_price))
+            )
+
+    monthly_labels = [
+        item['label']
+        for item in months
+    ]
+
+    monthly_revenue = [
+        float(item['revenue'])
+        for item in months
+    ]
+
+    monthly_bookings = [
+        item['bookings']
+        for item in months
+    ]
+
+    # ----------------------------------------------
+    # BOOKING STATUS BREAKDOWN
+    # ----------------------------------------------
+
+    booking_status_labels = [
+        'Pending',
+        'Approved',
+        'Completed',
+        'Cancelled'
+    ]
+
+    booking_status_values = [
+        pending_bookings,
+        approved_bookings,
+        completed_bookings,
+        cancelled_bookings
+    ]
+
+    # ----------------------------------------------
+    # PAYMENT STATUS BREAKDOWN
+    # ----------------------------------------------
+
+    payment_status_labels = [
+        'Pending',
+        'Paid',
+        'Failed',
+        'Refunded'
+    ]
+
+    payment_status_values = [
+        pending_payments,
+        paid_payments,
+        failed_payments,
+        refunded_payments
+    ]
+
+    # ----------------------------------------------
+    # TOP PERFORMING VEHICLES
+    # ----------------------------------------------
+
+    top_cars = (
+        db.session.query(
+            Car,
+            db.func.count(
+                db.distinct(Booking.id)
+            ).label('booking_count'),
+            db.func.avg(
+                Review.rating
+            ).label('average_rating')
+        )
+        .outerjoin(
+            Booking,
+            Booking.car_id == Car.id
+        )
+        .outerjoin(
+            Review,
+            Review.booking_id == Booking.id
+        )
+        .group_by(Car.id)
+        .order_by(
+            db.func.count(
+                db.distinct(Booking.id)
+            ).desc()
+        )
+        .limit(5)
+        .all()
+    )
+
+    # ----------------------------------------------
+    # CUSTOMER RATINGS
+    # ----------------------------------------------
+
+    average_rating = (
+        db.session.query(
+            db.func.avg(Review.rating)
+        ).scalar() or 0
+    )
+
+    total_reviews = Review.query.count()
+
+    # ----------------------------------------------
+    # RECENT BOOKINGS AND USERS
+    # ----------------------------------------------
 
     recent_bookings = (
         Booking.query
         .order_by(Booking.created_at.desc())
-        .limit(5)
+        .limit(7)
         .all()
     )
 
@@ -236,15 +480,82 @@ def admin_dashboard():
         .all()
     )
 
+    # ----------------------------------------------
+    # PAYMENT METHOD BREAKDOWN
+    # ----------------------------------------------
+
+    payment_methods = (
+        db.session.query(
+            Booking.payment_method,
+            db.func.count(Booking.id)
+        )
+        .filter(
+            Booking.payment_status == 'paid'
+        )
+        .group_by(
+            Booking.payment_method
+        )
+        .all()
+    )
+
+    payment_method_labels = [
+        method if method else 'Unspecified'
+        for method, count in payment_methods
+    ]
+
+    payment_method_values = [
+        count
+        for method, count in payment_methods
+    ]
+
+    # ----------------------------------------------
+    # RENDER DASHBOARD
+    # ----------------------------------------------
+
     return render_template(
         'admin/dashboard.html',
+
         total_cars=total_cars,
+        available_cars=available_cars,
+
         total_users=total_users,
+        total_admins=total_admins,
+
         total_bookings=total_bookings,
+
         pending_bookings=pending_bookings,
+        approved_bookings=approved_bookings,
+        completed_bookings=completed_bookings,
+        cancelled_bookings=cancelled_bookings,
+
         pending_payments=pending_payments,
+        paid_payments=paid_payments,
+        failed_payments=failed_payments,
+        refunded_payments=refunded_payments,
+
         awaiting_approval=awaiting_approval,
+
         revenue=revenue,
+        refunded_value=refunded_value,
+
+        monthly_labels=monthly_labels,
+        monthly_revenue=monthly_revenue,
+        monthly_bookings=monthly_bookings,
+
+        booking_status_labels=booking_status_labels,
+        booking_status_values=booking_status_values,
+
+        payment_status_labels=payment_status_labels,
+        payment_status_values=payment_status_values,
+
+        top_cars=top_cars,
+
+        average_rating=average_rating,
+        total_reviews=total_reviews,
+
+        payment_method_labels=payment_method_labels,
+        payment_method_values=payment_method_values,
+
         recent_bookings=recent_bookings,
         recent_users=recent_users
     )
